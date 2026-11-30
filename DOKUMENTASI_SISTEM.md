@@ -180,17 +180,19 @@ Untuk mencegah kesalahan sertipikat ganda tanpa menghilangkan data penting:
 
 ---
 
-### 6.5. Ekspor Hasil Multi-Format (Excel & PDF)
+### 6.5. Ekspor Hasil Multi-Format & Sinkronisasi Baris 1:1 (Excel & PDF)
 1. **Download Excel (.xlsx)**:
    - Dibuat menggunakan SheetJS dengan lembar kerja bernama `Data_Gabungan`.
    - Menggunakan kalkulasi lebar kolom otomatis (*auto-fit column width*) agar teks tidak terpotong (tidak muncul `###`).
    - Menyertakan fitur *AutoFilter* bawaan Excel pada baris judul kolom.
    - Nama berkas otomatis mengikuti nama yang diketik pada kolom input di sidebar (contoh: `Nama_File.xlsx`).
-2. **Download PDF (.pdf)**:
-   - Menggunakan `jsPDF` dengan orientasi **A4 Landscape** agar dapat memuat 7 hingga 13 kolom dengan rapi.
-   - Tabel diformat dengan tema tegas (*Dark Header `#111111`*, zebra striped row `#F8F8F6`).
-   - Penyesuaian ukuran huruf (*font scale*) otomatis jika jumlah kolom yang dicentang lebih dari 8 kolom.
-   - Dilengkapi informasi judul dokumen, waktu cetak resmi (*timestamp*), total baris data, dan penomoran halaman otomatis (*Halaman X*).
+2. **Download PDF (.pdf) & Sinkronisasi Baris 1:1 dengan Preview**:
+   - Menggunakan `jsPDF` dengan orientasi **A4 Landscape** agar dapat memuat 7 hingga 13 kolom dengan proporsi seimbang.
+   - **Sinkronisasi Baris 1:1**: Jumlah baris per halaman pada cetakan PDF disinkronkan langsung dengan jumlah baris pada tabel pratinjau web (baku: **20 baris per halaman**, dapat diubah ke 15, 20, 25 baris).
+   - **Kesesuaian Halaman**: Halaman 1 pada pratinjau web memuat persis baris yang sama dengan Halaman 1 pada dokumen PDF (misalnya Baris 1 s/d 20).
+   - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`, aksen garis biru `#3B5BFF`).
+   - Penyesuaian ukuran huruf (*font scale*) dan padding sel otomatis saat kolom berjumlah banyak.
+   - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
 
 ---
 

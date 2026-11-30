@@ -17,6 +17,8 @@ interface DataPreviewTableProps {
   onDownloadPdf: () => void;
   hasFiles: boolean;
   duplicateRowIndices?: number[];
+  pageSize?: number;
+  onPageSizeChange?: (size: number) => void;
 }
 
 export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
@@ -26,10 +28,23 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
   onDownloadPdf,
   hasFiles,
   duplicateRowIndices = [],
+  pageSize: propPageSize = 20,
+  onPageSizeChange,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 15;
+  const [localPageSize, setLocalPageSize] = useState<number>(propPageSize);
+
+  const activePageSize = onPageSizeChange ? propPageSize : localPageSize;
+
+  const handlePageSizeChange = (newSize: number) => {
+    setCurrentPage(1);
+    if (onPageSizeChange) {
+      onPageSizeChange(newSize);
+    } else {
+      setLocalPageSize(newSize);
+    }
+  };
 
   // Filter rows based on search term
   const filteredRows = useMemo(() => {
@@ -45,11 +60,11 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
     setCurrentPage(1);
   }, [searchTerm]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / activePageSize));
   const paginatedRows = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredRows.slice(start, start + pageSize);
-  }, [filteredRows, currentPage, pageSize]);
+    const start = (currentPage - 1) * activePageSize;
+    return filteredRows.slice(start, start + activePageSize);
+  }, [filteredRows, currentPage, activePageSize]);
 
   // Helper to determine if a column is numeric/area or KW
   const isKwCol = (headerName: string) => headerName.toLowerCase() === 'kw';
@@ -168,7 +183,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                 </tr>
               ) : (
                 paginatedRows.map((row, rowIdx) => {
-                  const globalIdx = (currentPage - 1) * pageSize + rowIdx + 1;
+                  const globalIdx = (currentPage - 1) * activePageSize + rowIdx + 1;
                   const isDuplicate = duplicateRowIndices.includes(globalIdx);
                   return (
                     <tr
@@ -241,25 +256,42 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
         </div>
       </div>
 
-      {/* Pagination Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 text-xs text-brand-slate">
-        <div>
-          Menampilkan baris{' '}
-          <span className="text-brand-navy font-semibold tabular-nums">
-            {filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}
-          </span>{' '}
-          sampai{' '}
-          <span className="text-brand-navy font-semibold tabular-nums">
-            {Math.min(currentPage * pageSize, filteredRows.length)}
-          </span>{' '}
-          dari{' '}
-          <span className="text-brand-navy font-semibold tabular-nums">
-            {filteredRows.length.toLocaleString('id-ID')}
-          </span>{' '}
-          baris total
+      {/* Pagination Controls & Rows-per-page Selector */}
+      <div className="flex flex-col md:flex-row items-center justify-between gap-3.5 pt-1 text-xs text-brand-slate">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-start">
+          <div>
+            Menampilkan baris{' '}
+            <span className="text-brand-navy font-semibold tabular-nums">
+              {filteredRows.length > 0 ? (currentPage - 1) * activePageSize + 1 : 0}
+            </span>{' '}
+            s/d{' '}
+            <span className="text-brand-navy font-semibold tabular-nums">
+              {Math.min(currentPage * activePageSize, filteredRows.length)}
+            </span>{' '}
+            dari{' '}
+            <span className="text-brand-navy font-semibold tabular-nums">
+              {filteredRows.length.toLocaleString('id-ID')}
+            </span>{' '}
+            baris total
+          </div>
+
+          {/* Selector Baris per Halaman (Sinkron dengan PDF) */}
+          <div className="flex items-center gap-1.5 md:pl-3 md:border-l md:border-slate-200">
+            <span className="text-slate-400 text-[11px]">Baris/halaman:</span>
+            <select
+              value={activePageSize}
+              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+              className="bg-slate-50 border border-slate-300 hover:border-brand-blue text-brand-navy rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue/20 cursor-pointer transition-all"
+            >
+              <option value={15}>15 baris</option>
+              <option value={20}>20 baris (Standar PDF)</option>
+              <option value={25}>25 baris</option>
+              <option value={50}>50 baris</option>
+            </select>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 self-center md:self-auto">
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
@@ -270,7 +302,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
           </button>
 
           <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-brand-navy tabular-nums">
-            {currentPage} / {totalPages}
+            Halaman {currentPage} / {totalPages}
           </span>
 
           <button

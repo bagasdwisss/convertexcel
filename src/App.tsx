@@ -29,6 +29,7 @@ export default function App() {
   const [parsedFiles, setParsedFiles] = useState<ParsedFileResult[]>([]);
   const [customFileName, setCustomFileName] = useState<string>('Gabungan_Hak_Tanah');
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(DEFAULT_COLUMN_VISIBILITY);
+  const [pageSize, setPageSize] = useState<number>(20);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -120,7 +121,7 @@ export default function App() {
     }
   };
 
-  // Download Merged PDF
+  // Download Merged PDF (sinkron dengan jumlah baris per halaman pada preview)
   const handleDownloadPdf = () => {
     if (parsedFiles.length === 0 || rows.length === 0) {
       setErrorMessage('Tidak ada data untuk diunduh.');
@@ -129,9 +130,9 @@ export default function App() {
 
     try {
       const finalName = customFileName.trim() || 'Hasil_Gabungan_Excel';
-      downloadMergedPdf(headers, rows, finalName);
+      downloadMergedPdf(headers, rows, finalName, pageSize);
       fireConfetti();
-      setSuccessToast(`Laporan PDF "${finalName}.pdf" berhasil diunduh!`);
+      setSuccessToast(`Laporan PDF "${finalName}.pdf" berhasil diunduh (sinkron ${Math.min(pageSize, 25)} baris/halaman)!`);
       setTimeout(() => setSuccessToast(null), 5000);
     } catch (err: any) {
       setErrorMessage(`Gagal mengunduh PDF: ${err?.message || 'Error tidak diketahui'}`);
@@ -335,6 +336,8 @@ export default function App() {
                   onDownloadPdf={handleDownloadPdf}
                   hasFiles={parsedFiles.length > 0}
                   duplicateRowIndices={duplicateResult.duplicateRowIndices}
+                  pageSize={pageSize}
+                  onPageSizeChange={setPageSize}
                 />
               </section>
             </div>

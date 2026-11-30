@@ -431,11 +431,13 @@ export function downloadMergedExcel(
 
 /**
  * Export consolidated data to PDF file (landscape format)
+ * Synchronized with the web preview table row count per page.
  */
 export function downloadMergedPdf(
   headers: string[],
   rows: (string | number | null | undefined)[][],
-  customFileName: string
+  customFileName: string,
+  rowsPerPage: number = 20
 ): void {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -466,16 +468,10 @@ export function downloadMergedPdf(
     });
   }
 
-  // Header Title
+  // Batas aman baris per halaman pada A4 Landscape (maksimal 25 agar tidak tumpah ke halaman berikutnya)
+  const effectiveRowsPerPage = Math.min(Math.max(rowsPerPage, 5), 25);
+  const totalPages = Math.max(1, Math.ceil(sortedRows.length / effectiveRowsPerPage));
   const titleText = (customFileName || 'Hasil_Gabungan_Excel').replace(/\.xlsx$/i, '');
-  doc.setFontSize(13);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
-  doc.text(titleText, 14, 13);
-
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(82, 91, 118); // Slate (#525B76)
   const dateStr = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
@@ -483,52 +479,80 @@ export function downloadMergedPdf(
     hour: '2-digit',
     minute: '2-digit',
   });
-  doc.text(`Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`, 14, 18);
 
-  // Brand blue accent line under title
-  doc.setDrawColor(59, 91, 255); // Primary Blue (#3B5BFF)
-  doc.setLineWidth(0.5);
-  doc.line(14, 20.5, doc.internal.pageSize.getWidth() - 14, 20.5);
+  for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+    if (pageIdx > 0) {
+      doc.addPage();
+    }
 
-  // Table
-  autoTable(doc, {
-    startY: 23,
-    head: [headers],
-    body: sortedRows.map(row => row.map(cell => (cell !== null && cell !== undefined ? String(cell) : '-'))),
-    theme: 'grid',
-    headStyles: {
-      fillColor: [30, 35, 64], // Deep Navy (#1E2340)
-      textColor: [255, 255, 255],
-      fontStyle: 'bold',
-      fontSize: headers.length > 8 ? 7.5 : 8.5,
-      halign: 'left',
-    },
-    bodyStyles: {
-      fontSize: headers.length > 8 ? 7 : 8,
-      textColor: [30, 35, 64],
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
-    },
-    styles: {
-      cellPadding: headers.length > 8 ? 1.5 : 2,
-      overflow: 'linebreak',
-      lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
-      lineWidth: 0.2,
-    },
-    margin: { top: 23, left: 14, right: 14, bottom: 14 },
-    didDrawPage: (data) => {
-      // Footer page numbering
-      const str = `Halaman ${data.pageNumber}`;
-      doc.setFontSize(8);
-      doc.setTextColor(140);
-      doc.text(
-        str,
-        doc.internal.pageSize.getWidth() - 25,
-        doc.internal.pageSize.getHeight() - 6
-      );
-    },
-  });
+    const startRowIdx = pageIdx * effectiveRowsPerPage;
+    const endRowIdx = Math.min(startRowIdx + effectiveRowsPerPage, sortedRows.length);
+    const pageRows = sortedRows.slice(startRowIdx, endRowIdx);
+
+    // Header Title (konsisten di setiap halaman)
+    doc.setFontSize(13);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
+    doc.text(titleText, 14, 13);
+
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(82, 91, 118); // Slate (#525B76)
+    doc.text(
+      `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
+      14,
+      18
+    );
+
+    // Brand blue accent line under title
+    doc.setDrawColor(59, 91, 255); // Primary Blue (#3B5BFF)
+    doc.setLineWidth(0.4);
+    doc.line(14, 20.5, doc.internal.pageSize.getWidth() - 14, 20.5);
+
+    // Table slice untuk halaman ini (sama persis dengan tampilan preview di web)
+    autoTable(doc, {
+      startY: 23,
+      head: [headers],
+      body: pageRows.map(row => row.map(cell => (cell !== null && cell !== undefined ? String(cell) : '-'))),
+      theme: 'grid',
+      headStyles: {
+        fillColor: [30, 35, 64], // Deep Navy (#1E2340)
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        fontSize: headers.length > 8 ? 7 : 8,
+        halign: 'left',
+      },
+      bodyStyles: {
+        fontSize: headers.length > 8 ? 6.5 : 7.5,
+        textColor: [30, 35, 64],
+      },
+      alternateRowStyles: {
+        fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
+      },
+      styles: {
+        cellPadding: headers.length > 8 ? 1.2 : 1.6,
+        overflow: 'linebreak',
+        lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
+        lineWidth: 0.2,
+      },
+      margin: { top: 23, left: 14, right: 14, bottom: 12 },
+    });
+
+    // Page footer: sinkron dengan baris yang ditampilkan di web
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(130, 140, 160);
+
+    const rangeText = `Menampilkan baris ${startRowIdx + 1} s/d ${endRowIdx} dari ${sortedRows.length.toLocaleString('id-ID')} baris total`;
+    doc.text(rangeText, 14, doc.internal.pageSize.getHeight() - 6);
+
+    const pageText = `Halaman ${pageIdx + 1} dari ${totalPages}`;
+    doc.text(
+      pageText,
+      doc.internal.pageSize.getWidth() - 14 - doc.getTextWidth(pageText),
+      doc.internal.pageSize.getHeight() - 6
+    );
+  }
 
   doc.save(sanitizedName);
 }
