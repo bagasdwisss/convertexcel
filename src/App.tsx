@@ -18,23 +18,22 @@ import {
   downloadMergedExcel, 
   downloadMergedPdf,
   detectDuplicates,
-  ColumnToggleOptions,
-  DEFAULT_COLUMN_OPTIONS,
+  DEFAULT_COLUMN_VISIBILITY,
   ParsedFileResult
 } from './utils/excelMerger';
 
 export default function App() {
   const [parsedFiles, setParsedFiles] = useState<ParsedFileResult[]>([]);
   const [customFileName, setCustomFileName] = useState<string>('Gabungan_Hak_Tanah');
-  const [columnOptions, setColumnOptions] = useState<ColumnToggleOptions>(DEFAULT_COLUMN_OPTIONS);
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(DEFAULT_COLUMN_VISIBILITY);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
-  // Consolidated data calculation based on selected column options
+  // Consolidated data calculation based on selected column visibility
   const { headers, rows, totalRows } = useMemo(() => {
-    return mergeParsedFiles(parsedFiles, columnOptions);
-  }, [parsedFiles, columnOptions]);
+    return mergeParsedFiles(parsedFiles, columnVisibility);
+  }, [parsedFiles, columnVisibility]);
 
   // Duplicate detection for genuine identical Nomor_Hak + Surat_Ukur + NIB
   const duplicateResult = useMemo(() => {
@@ -233,11 +232,11 @@ export default function App() {
           </section>
         )}
 
-        {/* Bento Grid Row 4: Dynamic Column Selection (Pemilik Pertama / Pemilik Akhir, dll) */}
+        {/* Bento Grid Row 4: Dynamic Column Selection (Semua Kolom dengan Tombol Sembunyikan) */}
         <section>
           <ColumnToggleCard
-            options={columnOptions}
-            onChange={setColumnOptions}
+            visibility={columnVisibility}
+            onChange={setColumnVisibility}
             activeColumnCount={headers.length}
           />
         </section>

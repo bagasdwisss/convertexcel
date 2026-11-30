@@ -73,22 +73,43 @@ export function getKwPriority(val: any): number {
   return KW_PRIORITY_ORDER[kwNum] ?? 999;
 }
 
-export interface ColumnToggleOptions {
-  includePemilikPertama: boolean;
-  includePemilikAkhir: boolean;
-  includeLuasPeta?: boolean;
-  includeValidatorTekstual?: boolean;
-  includeValidatorPeta?: boolean;
-  includeBlokirInternal?: boolean;
+export interface ColumnDefinition {
+  key: string;
+  name: string;
+  isCore: boolean;
+  defaultSelected: boolean;
 }
 
-export const DEFAULT_COLUMN_OPTIONS: ColumnToggleOptions = {
-  includePemilikPertama: false,
-  includePemilikAkhir: false,
-  includeLuasPeta: false,
-  includeValidatorTekstual: false,
-  includeValidatorPeta: false,
-  includeBlokirInternal: false,
+export const ALL_CANONICAL_COLUMNS: ColumnDefinition[] = [
+  { key: 'nomor_hak', name: 'Nomor_Hak', isCore: true, defaultSelected: true },
+  { key: 'surat_ukur', name: 'Surat_Ukur', isCore: true, defaultSelected: true },
+  { key: 'nib', name: 'NIB', isCore: true, defaultSelected: true },
+  { key: 'luas', name: 'Luas', isCore: true, defaultSelected: true },
+  { key: 'produk', name: 'Produk', isCore: true, defaultSelected: true },
+  { key: 'luas_peta', name: 'Luas_Peta', isCore: false, defaultSelected: false },
+  { key: 'validator_tekstual', name: 'Validator_Tekstual', isCore: false, defaultSelected: false },
+  { key: 'validator_peta', name: 'Validator_Peta', isCore: false, defaultSelected: false },
+  { key: 'blokir_internal', name: 'Blokir_Internal', isCore: false, defaultSelected: false },
+  { key: 'kw', name: 'KW', isCore: true, defaultSelected: true },
+  { key: 'pemilik_pertama', name: 'Pemilik_Pertama', isCore: false, defaultSelected: false },
+  { key: 'pemilik_akhir', name: 'Pemilik_Akhir', isCore: false, defaultSelected: false },
+  { key: 'tipe_hak', name: 'Tipe_Hak', isCore: true, defaultSelected: true },
+];
+
+export const DEFAULT_COLUMN_VISIBILITY: Record<string, boolean> = {
+  nomor_hak: true,
+  surat_ukur: true,
+  nib: true,
+  luas: true,
+  produk: true,
+  luas_peta: false,
+  validator_tekstual: false,
+  validator_peta: false,
+  blokir_internal: false,
+  kw: true,
+  pemilik_pertama: false,
+  pemilik_akhir: false,
+  tipe_hak: true,
 };
 
 export interface ParsedFileResult {
@@ -105,49 +126,21 @@ export function normalizeHeader(header: string): string {
   return String(header).toLowerCase().replace(/[\s_\-]+/g, '').trim();
 }
 
-export function isColumnExcluded(header: string, options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS): boolean {
-  const norm = normalizeHeader(header);
-  if (norm.includes('pemilikpertama')) {
-    return !options.includePemilikPertama;
-  }
-  if (norm.includes('pemilikakhir')) {
-    return !options.includePemilikAkhir;
-  }
-  if (norm.includes('luaspeta')) {
-    return !options.includeLuasPeta;
-  }
-  if (norm.includes('validatortekstual')) {
-    return !options.includeValidatorTekstual;
-  }
-  if (norm.includes('validatorpeta')) {
-    return !options.includeValidatorPeta;
-  }
-  if (norm.includes('blokirinternal')) {
-    return !options.includeBlokirInternal;
-  }
-  return false;
-}
-
 export function getMasterHeaders(
   sampleHeaders: string[],
-  options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS
+  visibility: Record<string, boolean> = DEFAULT_COLUMN_VISIBILITY
 ): string[] {
-  const filtered = sampleHeaders.filter(h => !isColumnExcluded(h, options));
-  if (filtered.length > 0) {
-    return filtered;
-  }
+  const source = sampleHeaders.length > 0 ? sampleHeaders : ALL_CANONICAL_COLUMNS.map(c => c.name);
+  const selected = source.filter(header => {
+    const norm = normalizeHeader(header);
+    const found = ALL_CANONICAL_COLUMNS.find(c => normalizeHeader(c.name) === norm);
+    if (found) {
+      return Boolean(visibility[found.key]);
+    }
+    return visibility[norm] ?? true;
+  });
 
-  // Fallback to standard BPN Kantah column order
-  const headers: string[] = ['Nomor_Hak', 'Surat_Ukur', 'NIB', 'Luas', 'Produk'];
-  if (options.includeLuasPeta) headers.push('Luas_Peta');
-  if (options.includeValidatorTekstual) headers.push('Validator_Tekstual');
-  if (options.includeValidatorPeta) headers.push('Validator_Peta');
-  if (options.includeBlokirInternal) headers.push('Blokir_Internal');
-  headers.push('KW');
-  if (options.includePemilikPertama) headers.push('Pemilik_Pertama');
-  if (options.includePemilikAkhir) headers.push('Pemilik_Akhir');
-  headers.push('Tipe_Hak');
-  return headers;
+  return selected.length > 0 ? selected : ['Nomor_Hak'];
 }
 
 /**
@@ -215,23 +208,23 @@ export async function parseExcelFile(file: File): Promise<ParsedFileResult> {
 }
 
 /**
- * Combines multiple parsed files into one consolidated dataset dynamically based on selected column options.
+ * Combines multiple parsed files into one consolidated dataset dynamically based on selected column visibility.
  */
 export function mergeParsedFiles(
   files: ParsedFileResult[],
-  options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS
+  visibility: Record<string, boolean> = DEFAULT_COLUMN_VISIBILITY
 ): {
   headers: string[];
   rows: (string | number | null | undefined)[][];
   totalRows: number;
 } {
   if (files.length === 0) {
-    return { headers: getMasterHeaders([], options), rows: [], totalRows: 0 };
+    return { headers: getMasterHeaders([], visibility), rows: [], totalRows: 0 };
   }
 
   // Use headers from first file or fallback
   const sampleHeaders = files.find(f => f.originalColumns.length > 0)?.originalColumns || [];
-  const masterHeaders = getMasterHeaders(sampleHeaders, options);
+  const masterHeaders = getMasterHeaders(sampleHeaders, visibility);
   const mergedRows: (string | number | null | undefined)[][] = [];
 
   for (const file of files) {
