@@ -3,7 +3,12 @@ import confetti from 'canvas-confetti';
 import { 
   AlertTriangle, 
   CheckCircle, 
-  X
+  X,
+  Layers,
+  Search,
+  FileCheck2,
+  ShieldCheck,
+  ArrowUpDown
 } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { DropzoneCard } from './components/DropzoneCard';
@@ -61,7 +66,7 @@ export default function App() {
 
     if (newFiles.length > 0) {
       setParsedFiles((prev) => [...prev, ...newFiles]);
-      setSuccessToast(`Berhasil menambahkan ${newFiles.length} file.`);
+      setSuccessToast(`Berhasil memuat ${newFiles.length} berkas.`);
       setTimeout(() => setSuccessToast(null), 4000);
     }
 
@@ -81,18 +86,18 @@ export default function App() {
   const handleClearAll = () => {
     setParsedFiles([]);
     setErrorMessage(null);
-    setSuccessToast('Semua file telah dibersihkan.');
+    setSuccessToast('Semua berkas telah dibersihkan.');
     setTimeout(() => setSuccessToast(null), 3000);
   };
 
-  // Trigger celebration confetti
+  // Trigger celebration confetti with Clearbit brand colors
   const fireConfetti = () => {
     try {
       confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#FEF08A', '#FBCFE8', '#BBF7D0', '#BAE6FD', '#111111'],
+        particleCount: 80,
+        spread: 60,
+        origin: { y: 0.65 },
+        colors: ['#3B5BFF', '#5B32D6', '#85D4FF', '#1E2340', '#BBF7D0'],
       });
     } catch (e) {
       // ignore
@@ -102,7 +107,7 @@ export default function App() {
   // Download Merged Excel
   const handleDownloadExcel = () => {
     if (parsedFiles.length === 0 || rows.length === 0) {
-      setErrorMessage('Tidak ada data untuk diunduh. Silakan unggah file terlebih dahulu.');
+      setErrorMessage('Tidak ada data untuk diunduh. Silakan unggah berkas terlebih dahulu.');
       return;
     }
 
@@ -110,7 +115,7 @@ export default function App() {
       const finalName = customFileName.trim() || 'Hasil_Gabungan_Excel';
       downloadMergedExcel(headers, rows, finalName);
       fireConfetti();
-      setSuccessToast(`File Excel "${finalName}.xlsx" berhasil diunduh!`);
+      setSuccessToast(`Berkas Excel "${finalName}.xlsx" berhasil diunduh!`);
       setTimeout(() => setSuccessToast(null), 5000);
     } catch (err: any) {
       setErrorMessage(`Gagal mengunduh Excel: ${err?.message || 'Error tidak diketahui'}`);
@@ -128,7 +133,7 @@ export default function App() {
       const finalName = customFileName.trim() || 'Hasil_Gabungan_Excel';
       downloadMergedPdf(headers, rows, finalName);
       fireConfetti();
-      setSuccessToast(`File PDF "${finalName}.pdf" berhasil diunduh!`);
+      setSuccessToast(`Laporan PDF "${finalName}.pdf" berhasil diunduh!`);
       setTimeout(() => setSuccessToast(null), 5000);
     } catch (err: any) {
       setErrorMessage(`Gagal mengunduh PDF: ${err?.message || 'Error tidak diketahui'}`);
@@ -136,8 +141,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-canvas text-brutal-dark">
-      {/* Dark Sidebar (Split-Tone left) */}
+    <div className="min-h-screen flex flex-col lg:flex-row bg-brand-canvas text-brand-navy">
+      {/* Clean Control Sidebar */}
       <Sidebar
         customFileName={customFileName}
         setCustomFileName={setCustomFileName}
@@ -150,115 +155,193 @@ export default function App() {
         isProcessing={isProcessing}
       />
 
-      {/* Main Canvas Area (Warm Off-White Bento Grid) */}
-      <main className="flex-1 p-4 md:p-8 lg:p-10 overflow-y-auto space-y-6 max-w-7xl mx-auto w-full">
-        {/* Top Header & Breadcrumb Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-brutal-dark pb-5">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-black tracking-tight text-brutal-dark">
-              Penggabung File Excel Kantor Pertanahan
-            </h2>
-            <p className="text-xs md:text-sm text-zinc-600 font-semibold mt-0.5">
-              Gabungkan berkas Excel menjadi satu dokumen bersih secara otomatis.
-            </p>
-          </div>
+      {/* Main Content Area */}
+      <main className="flex-1 overflow-y-auto relative">
+        {/* Subtle Ambient Aurora Glow on Top-Right Corner */}
+        <div className="absolute top-0 right-0 w-[550px] h-[350px] bg-aurora-hero opacity-60 pointer-events-none" />
 
-          <div className="flex items-center gap-3 self-start md:self-auto">
-            <div className="brutal-card bg-white px-4 py-2 flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-[10px] font-black uppercase text-zinc-500">STATUS DATA</p>
-                <p className="text-xs font-black text-brutal-dark">
-                  {totalRows > 0 ? `${totalRows.toLocaleString('id-ID')} BARIS SIAP` : 'STANDBY'}
-                </p>
+        <div className="p-4 md:p-8 lg:p-10 space-y-6 max-w-6xl mx-auto relative z-10">
+          {/* Toast / Notification Banner */}
+          {successToast && (
+            <div className="card-clearbit bg-emerald-50/90 border-emerald-200/80 p-3.5 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+              <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-emerald-900">
+                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{successToast}</span>
               </div>
-              <div className={`w-3.5 h-3.5 rounded-full border-2 border-brutal-dark ${totalRows > 0 ? 'bg-brutal-green' : 'bg-zinc-300'} animate-pulse`} />
+              <button
+                onClick={() => setSuccessToast(null)}
+                className="w-5 h-5 rounded-md text-emerald-700 hover:bg-emerald-100/80 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </div>
+          )}
+
+          {/* Error Alert */}
+          {errorMessage && (
+            <div className="card-clearbit bg-red-50/90 border-red-200 p-3.5 flex items-center justify-between gap-3 text-red-950">
+              <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-red-900">
+                <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+              <button
+                onClick={() => setErrorMessage(null)}
+                className="w-5 h-5 rounded-md text-red-700 hover:bg-red-100 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* FASE 1: EMPTY STATE (SPLIT HERO CLEARBIT STYLE) */}
+          {parsedFiles.length === 0 ? (
+            <div className="py-6 md:py-12 space-y-12">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {/* Left Column: Clearbit Hero Narrative */}
+                <div className="lg:col-span-6 space-y-6">
+                  {/* Trust Badge */}
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/[0.07] border border-brand-blue/20 text-brand-blue text-xs font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-brand-blue animate-pulse" />
+                    100% Client-Side • Data Aman di Browser
+                  </div>
+
+                  {/* 3-line Punchy Headline */}
+                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-brand-navy tracking-tight leading-[1.12]">
+                    Konsolidasi data pertanahan secara presisi.
+                  </h1>
+
+                  {/* Clearbit Subheadline */}
+                  <p className="text-base text-brand-slate leading-relaxed">
+                    <strong className="text-brand-navy font-semibold">MergeXlsx</strong> menggabungkan puluhan berkas hak atas tanah, mengurutkan prioritas KW otomatis, dan mendeteksi sertipikat ganda tanpa mengirim data ke server.
+                  </p>
+
+                  {/* Micro Trust Bar (3 Key Value Props) */}
+                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-brand-border">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-navy">
+                        <ArrowUpDown className="w-3.5 h-3.5 text-brand-blue" />
+                        Sort KW 4➔3
+                      </div>
+                      <p className="text-[11px] text-brand-slate leading-normal">
+                        Urut otomatis prioritas KW 4, 5, 6, 1, 2, 3
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-navy">
+                        <Search className="w-3.5 h-3.5 text-amber-500" />
+                        Deteksi Duplikat
+                      </div>
+                      <p className="text-[11px] text-brand-slate leading-normal">
+                        Kunci Hak + SU + NIB non-destruktif
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-navy">
+                        <FileCheck2 className="w-3.5 h-3.5 text-brand-purple" />
+                        Ekspor Ganda
+                      </div>
+                      <p className="text-[11px] text-brand-slate leading-normal">
+                        Format Excel (.xlsx) & PDF A4 Landscape
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column: Floating Aurora Dropzone */}
+                <div className="lg:col-span-6 relative">
+                  {/* Subtle Background Matrix Pattern behind dropzone */}
+                  <div className="absolute -inset-4 bg-dot-matrix opacity-70 rounded-3xl pointer-events-none" />
+                  
+                  <DropzoneCard 
+                    onFilesSelected={handleFilesSelected} 
+                    isProcessing={isProcessing}
+                    hasFiles={false}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* FASE 2: ACTIVE WORKSPACE (SAAT BERKAS SUDAH DIUNGGAH) */
+            <div className="space-y-6">
+              {/* Workspace Header Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+                <div>
+                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-brand-navy">
+                    Ruang Kerja Konsolidasi Berkas
+                  </h2>
+                  <p className="text-xs text-brand-slate mt-0.5">
+                    Data sedang dikonsolidasi dengan pengurutan prioritas KW dan validasi duplikat aktif.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                  <div className="card-clearbit px-3 py-1.5 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-xs font-semibold text-brand-navy tabular-nums">
+                      {totalRows.toLocaleString('id-ID')} Baris Siap
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Add File Drop Bar */}
+              <section>
+                <DropzoneCard 
+                  onFilesSelected={handleFilesSelected} 
+                  isProcessing={isProcessing}
+                  hasFiles={true}
+                />
+              </section>
+
+              {/* Live Metric Cards (StatsBento) */}
+              <section>
+                <StatsBento
+                  totalFiles={parsedFiles.length}
+                  totalRows={totalRows}
+                />
+              </section>
+
+              {/* Uploaded Files Manager */}
+              <section>
+                <UploadedFilesList
+                  files={parsedFiles}
+                  onRemoveFile={handleRemoveFile}
+                  onClearAll={handleClearAll}
+                />
+              </section>
+
+              {/* Dynamic Target Chips (13 Kolom dengan Sembunyikan/Tampilkan) */}
+              <section>
+                <ColumnToggleCard
+                  visibility={columnVisibility}
+                  onChange={setColumnVisibility}
+                  activeColumnCount={headers.length}
+                />
+              </section>
+
+              {/* Duplicate Detection Alert Banner (Non-destruktif) */}
+              {duplicateResult.hasDuplicates && (
+                <section>
+                  <DuplicateAlertCard duplicateResult={duplicateResult} />
+                </section>
+              )}
+
+              {/* Live Interactive Data Table */}
+              <section>
+                <DataPreviewTable
+                  headers={headers}
+                  rows={rows}
+                  onDownload={handleDownloadExcel}
+                  onDownloadPdf={handleDownloadPdf}
+                  hasFiles={parsedFiles.length > 0}
+                  duplicateRowIndices={duplicateResult.duplicateRowIndices}
+                />
+              </section>
+            </div>
+          )}
         </div>
-
-        {/* Success Toast / Notification */}
-        {successToast && (
-          <div className="brutal-card bg-brutal-green border-2 border-brutal-dark p-4 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
-            <div className="flex items-center gap-3 font-bold text-xs md:text-sm text-emerald-950">
-              <CheckCircle className="w-5 h-5 text-emerald-800 shrink-0" />
-              <span>{successToast}</span>
-            </div>
-            <button
-              onClick={() => setSuccessToast(null)}
-              className="w-6 h-6 rounded-lg border border-emerald-900 text-emerald-900 flex items-center justify-center hover:bg-white/40 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Error Alert */}
-        {errorMessage && (
-          <div className="brutal-card bg-red-100 border-2 border-brutal-dark p-4 flex items-center justify-between gap-3 text-red-950">
-            <div className="flex items-center gap-3 font-bold text-xs md:text-sm">
-              <AlertTriangle className="w-5 h-5 text-red-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-            <button
-              onClick={() => setErrorMessage(null)}
-              className="w-6 h-6 rounded-lg border border-red-900 text-red-900 flex items-center justify-center hover:bg-white/40 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Bento Grid Row 1: Dropzone Upload Card */}
-        <section>
-          <DropzoneCard onFilesSelected={handleFilesSelected} isProcessing={isProcessing} />
-        </section>
-
-        {/* Bento Grid Row 2: Live Statistics */}
-        <section>
-          <StatsBento
-            totalFiles={parsedFiles.length}
-            totalRows={totalRows}
-          />
-        </section>
-
-        {/* Bento Grid Row 3: Uploaded Files Management (if any) */}
-        {parsedFiles.length > 0 && (
-          <section>
-            <UploadedFilesList
-              files={parsedFiles}
-              onRemoveFile={handleRemoveFile}
-              onClearAll={handleClearAll}
-            />
-          </section>
-        )}
-
-        {/* Bento Grid Row 4: Dynamic Column Selection (Semua Kolom dengan Tombol Sembunyikan) */}
-        <section>
-          <ColumnToggleCard
-            visibility={columnVisibility}
-            onChange={setColumnVisibility}
-            activeColumnCount={headers.length}
-          />
-        </section>
-
-        {/* Duplicate Detection Alert Banner (Only shown if genuine duplicates exist) */}
-        {duplicateResult.hasDuplicates && (
-          <section>
-            <DuplicateAlertCard duplicateResult={duplicateResult} />
-          </section>
-        )}
-
-        {/* Bento Grid Row 5: Live Interactive Data Preview Table */}
-        <section>
-          <DataPreviewTable
-            headers={headers}
-            rows={rows}
-            onDownload={handleDownloadExcel}
-            onDownloadPdf={handleDownloadPdf}
-            hasFiles={parsedFiles.length > 0}
-            duplicateRowIndices={duplicateResult.duplicateRowIndices}
-          />
-        </section>
       </main>
     </div>
   );

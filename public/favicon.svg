@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B5BFF" />
+      <stop offset="60%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#5B32D6" />
+    </linearGradient>
+    <linearGradient id="gridGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#E0E7FF" stop-opacity="0.75" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1E2340" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base with Ambient Glow -->
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Subtle Inner Border -->
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5" />
+
+  <!-- Architecture Symbol: 3 Consolidated Land/Data Layers Merging -->
+  <g filter="url(#glow)">
+    <!-- Bottom Sheet / Sub-base (Data Layer 3) -->
+    <path d="M16 38L32 46L48 38" stroke="#85D4FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.6" />
+
+    <!-- Middle Sheet (Data Layer 2) -->
+    <path d="M16 31L32 39L48 31" stroke="#A5B4FC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85" />
+
+    <!-- Top Land Matrix Plane (Layer 1 - Clean Kantah Dataset) -->
+    <polygon points="32,16 49,24.5 32,33 15,24.5" fill="url(#gridGrad)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+
+    <!-- Land Parcel / Coordinate Grid lines on Top Surface -->
+    <path d="M23.5 20.25L40.5 28.75" stroke="#3B5BFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
+    <path d="M40.5 20.25L23.5 28.75" stroke="#3B5BFF" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5" />
+
+    <!-- Central Precision Node (Consolidation Anchor) -->
+    <circle cx="32" cy="24.5" r="2.8" fill="#3B5BFF" />
+    <circle cx="32" cy="24.5" r="1.2" fill="#85D4FF" />
+  </g>
+</svg>

@@ -28,25 +28,28 @@ Dokumentasi lengkap mengenai arsitektur sistem, struktur modul, alur data (*data
 
 ---
 
-## 🎨 3. Desain Visual: Soft Neo-Brutalism & Bento Grid
+## 🎨 3. Desain Visual: Modern Clean Data SaaS (Clearbit Style) & Bento Grid
 
-Aplikasi dirancang dengan estetika antarmuka khas yang kontras, ramah, dan tegas:
-1. **Split-Tone Canvas**:
-   - **Dark Sidebar (`#121212`)**: Bilah samping gelap di sisi kiri layar yang memuat identitas aplikasi, status privasi lokal, input penamaan berkas, dan tombol unduh utama.
-   - **Warm Off-White Canvas (`#F6F5F0`)**: Kanvas utama berlatar krem hangat yang menampung kartu-kartu Bento Grid.
+Aplikasi mengusung estetika antarmuka **Clearbit Modern Data SaaS**: tenang, presisi, profesional, dan ergonomis untuk penggunaan operasional jangka panjang:
+1. **High-Key Neutral Canvas**:
+   - **Light Surface Sidebar (`#FFFFFF`)**: Bilah samping terang di sisi kiri dengan pemisah halus `border-r border-[#E2E8F0]` dan panel identitas tetap terkunci (*sticky*).
+   - **Canvas (`#F8FAFC`)**: Kanvas utama bernuansa sejuk dengan aksen lembut *Aurora Mesh Gradient* ungu-biru dan kisi *Dot Matrix* halus.
 2. **Karakteristik Kartu & Tombol**:
-   - Sudut membulat tegas: `rounded-2xl` (`1rem`).
-   - Garis tepi pekat: `border: 2px solid #111111`.
-   - Bayangan solid tanpa blur: `box-shadow: 4px 4px 0px #111111` (dengan efek tekan `2px 2px 0px` saat tombol aktif).
-3. **Palet Warna Pastel Cerah**:
-   - 🧈 **Butter Yellow (`#FEF08A`)**: Tombol aksi primer, aksen kartu aktif, dan dropzone.
-   - 🍵 **Matcha Green (`#BBF7D0`)**: Kartu metrik total file dan lencana status aktif.
-   - 🌊 **Baby Blue (`#BAE6FD`)**: Kartu metrik total baris dan filter opsi sekunder.
-   - 🌸 **Soft Pink (`#FBCFE8`)**: Lencana khusus kolom pemilik dan tag opsional.
-4. **Lencana Kapsul (Pill Badges)**:
-   - Berwarna hitam pekat (`#111111`) dengan kontras teks putih huruf kapital tebal (*uppercase tracking-wider*).
-5. **Tipografi**:
-   - Menggunakan jenis huruf geometris sans-serif (*Plus Jakarta Sans* / *Inter*) dengan hierarki angka besar tebal.
+   - Sudut membulat modern: `rounded-card` (`14px`) / `rounded-xl`.
+   - Garis tepi presisi tipis: `border: 1px solid #E2E8F0`.
+   - Bayangan lembut menyebar (*ambient soft shadow*): `shadow-subtle-card` dan `shadow-floating-card`.
+3. **Palet Warna Utama**:
+   - 🔵 **Primary Blue (`#3B5BFF`)**: Tombol primer **Unduh Excel (.xlsx)** dengan *colored glow shadow* (`shadow-cta-blue`).
+   - 🌌 **Deep Navy (`#1E2340`)**: Tipografi judul utama, label tebal, dan teks tabel.
+   - 💜 **Brand Purple (`#5B32D6`)**: Aksen merek, indikator kolom tambahan, dan penanda prioritas KW.
+   - 🌫️ **Slate (`#525B76`)**: Deskripsi sekunder, header tabel, dan metadata berkas.
+   - 🌿 **Safe Emerald (`#ECFDF5` / `#047857`)**: Lencana keamanan data 100% Client-Side.
+4. **Target Audience Chips (Status Dots)**:
+   - Pengaturan 13 kolom menggunakan komponen *interactive chip* dengan titik indikator warna: Titik **Biru (`#3B5BFF`)** untuk 7 Kolom Inti dan Titik **Ungu (`#5B32D6`)** untuk 6 Kolom Tambahan/Pemilik.
+5. **Tipografi & Tabular Figures**:
+   - Font geometris sans-serif *Plus Jakarta Sans* dengan kelas `tabular-nums` pada seluruh kolom data angka (`Nomor_Hak`, `Surat_Ukur`, `NIB`, `Luas`, `KW`) agar seluruh digit angka sejajar vertikal saat dipindai mata.
+6. **Ikon Browser (Favicon SVG)**:
+   - Tersemat ikon SVG resolusi tinggi (`public/favicon.svg`) berdesain *squircle gradient* biru-ungu dengan visualisasi 3 lapisan konsolidasi data persil tanah BPN.
 
 ---
 
@@ -54,31 +57,34 @@ Aplikasi dirancang dengan estetika antarmuka khas yang kontras, ramah, dan tegas
 
 ```text
 GABUNGEXCEL/
-├── .gitignore                     # Aturan pengabaian file Git
-├── index.html                     # HTML Entry point dengan Google Fonts Plus Jakarta Sans
-├── package.json                   # Daftar dependensi dan scripts proyek
-├── postcss.config.js              # Konfigurasi PostCSS untuk Tailwind
-├── tailwind.config.js             # Konfigurasi tema warna neobrutalism, font, dan shadow
-├── tsconfig.json                  # Konfigurasi compiler TypeScript
-├── tsconfig.node.json             # Konfigurasi TypeScript untuk toolchain Vite
-├── vercel.json                    # Konfigurasi rewrite routing untuk Vercel
-├── vite.config.ts                 # Konfigurasi build Vite React
-├── README.md                      # Panduan proyek umum
-├── DOKUMENTASI_SISTEM.md          # Dokumentasi teknis & arsitektur lengkap (berkas ini)
+├── .gitignore                         # Aturan pengabaian file Git
+├── index.html                         # HTML Entry point dengan Favicon SVG & Plus Jakarta Sans
+├── package.json                       # Daftar dependensi dan scripts proyek
+├── postcss.config.js                  # Konfigurasi PostCSS untuk Tailwind
+├── tailwind.config.js                 # Konfigurasi tema warna Clearbit (brand-navy, blue, purple, dll)
+├── tsconfig.json                      # Konfigurasi compiler TypeScript
+├── tsconfig.node.json                 # Konfigurasi TypeScript untuk toolchain Vite
+├── vercel.json                        # Konfigurasi rewrite routing untuk Vercel
+├── vite.config.ts                     # Konfigurasi build Vite React
+├── README.md                          # Panduan proyek umum
+├── DOKUMENTASI_SISTEM.md              # Dokumentasi teknis & arsitektur lengkap
+├── SPESIFIKASI_REDESIGN_CLEARBIT.md   # Cetak biru spesifikasi desain Clearbit SaaS
+├── public/
+│   └── favicon.svg                    # Ikon browser SVG arsitektur konsolidasi data Kantah
 └── src/
-    ├── App.tsx                    # Komponen utama & orchestrator state aplikasi
-    ├── index.css                  # Style global Tailwind & utility class Neubrutalisme
-    ├── main.tsx                   # Mount React DOM ke elemen #root
+    ├── App.tsx                        # Komponen utama & orchestrator dua fase (Empty State & Active)
+    ├── index.css                      # Style global, Aurora Mesh Gradient, Dot Matrix & utilities
+    ├── main.tsx                       # Mount React DOM ke elemen #root
     ├── components/
-    │   ├── ColumnToggleCard.tsx   # Panel cekbox dinamis 13 kolom dengan fitur sembunyikan/tampilkan
-    │   ├── DataPreviewTable.tsx   # Tabel pratinjau live dengan pencarian, paginasi & lencana duplikat
-    │   ├── DropzoneCard.tsx       # Area upload drag-and-drop file Excel (.xlsx / .xls)
-    │   ├── DuplicateAlertCard.tsx # Banner peringatan non-destruktif dengan inspektur rincian duplikat
-    │   ├── Sidebar.tsx            # Dark Sidebar sticky dengan input nama file & tombol ekspor
-    │   ├── StatsBento.tsx         # Bento Grid metrik (Total File & Total Baris Data Bersih)
-    │   └── UploadedFilesList.tsx  # Daftar berkas terunggah dengan kapasitas ukuran & tombol hapus
+    │   ├── ColumnToggleCard.tsx       # Target Audience Chips 13 kolom dengan collapsible toolbar
+    │   ├── DataPreviewTable.tsx       # Tabel pratinjau data bersih dengan pencarian, paginasi & lencana KW
+    │   ├── DropzoneCard.tsx           # Floating Aurora Dropzone (Hero) & compact drop bar
+    │   ├── DuplicateAlertCard.tsx     # Soft Amber Precision Banner peringatan non-destruktif
+    │   ├── Sidebar.tsx                # Clean Sticky Control Panel dengan tombol ekspor & input nama
+    │   ├── StatsBento.tsx             # Enterprise Metric Cards (Total Berkas, Baris, Aturan KW)
+    │   └── UploadedFilesList.tsx      # Daftar aktivitas berkas terunggah dengan tombol hapus halus
     └── utils/
-        └── excelMerger.ts         # Mesin inti pengolahan Excel, sorting KW, deteksi duplikat, dan PDF
+        └── excelMerger.ts             # Mesin inti Excel, sorting prioritas KW, deteksi duplikat, dan PDF
 ```
 
 ---

@@ -6,8 +6,8 @@ import {
   ChevronLeft, 
   ChevronRight,
   Eye,
-  CheckCircle2,
-  FileText
+  FileText,
+  ArrowUpDown
 } from 'lucide-react';
 
 interface DataPreviewTableProps {
@@ -51,18 +51,26 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
     return filteredRows.slice(start, start + pageSize);
   }, [filteredRows, currentPage, pageSize]);
 
+  // Helper to determine if a column is numeric/area or KW
+  const isKwCol = (headerName: string) => headerName.toLowerCase() === 'kw';
+  const isAreaCol = (headerName: string) => headerName.toLowerCase().includes('luas');
+  const isNumericCode = (headerName: string) => {
+    const n = headerName.toLowerCase();
+    return n.includes('hak') || n.includes('ukur') || n.includes('nib');
+  };
+
   if (!hasFiles || rows.length === 0) {
     return (
-      <div className="brutal-card bg-white p-8 text-center space-y-4">
-        <div className="w-16 h-16 bg-brutal-yellow rounded-2xl border-2 border-brutal-dark shadow-brutal flex items-center justify-center mx-auto text-brutal-dark">
-          <Table className="w-8 h-8 stroke-[2.2]" />
+      <div className="card-clearbit p-10 text-center space-y-3">
+        <div className="w-12 h-12 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mx-auto">
+          <Table className="w-6 h-6 stroke-[1.8]" />
         </div>
         <div className="space-y-1">
-          <h4 className="text-lg font-black text-brutal-dark uppercase tracking-tight">
+          <h4 className="text-base font-bold text-brand-navy">
             Pratinjau Data Gabungan Belum Tersedia
           </h4>
-          <p className="text-xs text-zinc-500 font-medium max-w-md mx-auto">
-            Unggah file Excel Anda di area atas untuk melihat pratinjau hasil penggabungan secara otomatis.
+          <p className="text-xs text-brand-slate max-w-sm mx-auto">
+            Unggah berkas Excel di area atas untuk meninjau data gabungan terstruktur secara langsung.
           </p>
         </div>
       </div>
@@ -70,39 +78,46 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
   }
 
   return (
-    <div className="brutal-card bg-white p-5 md:p-6 space-y-4">
-      {/* Top Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-brutal-dark pb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-brutal-green border-2 border-brutal-dark shadow-brutal-sm flex items-center justify-center">
-            <Eye className="w-4 h-4 text-brutal-dark" />
+    <div className="card-clearbit p-4 md:p-6 space-y-4">
+      {/* Top Controls Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0">
+            <Eye className="w-4 h-4 stroke-[2]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-black uppercase tracking-wider text-brutal-dark">
-                PRATINJAU HASIL GABUNGAN
+              <h4 className="text-sm font-bold text-brand-navy">
+                Pratinjau Data Konsolidasi
               </h4>
-              <span className="brutal-pill text-[9px] py-0.5 px-2 bg-brutal-dark text-white">
-                LIVE PREVIEW
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Live Preview
               </span>
             </div>
-            <p className="text-xs text-zinc-500 font-semibold">
+            <p className="text-xs text-brand-slate">
               Menampilkan {filteredRows.length.toLocaleString('id-ID')} baris data bersih
             </p>
           </div>
         </div>
 
-        {/* Search & Action Buttons */}
+        {/* Search, Sort Indicator, & Quick Download Buttons */}
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Subtle Sort Priority Indicator */}
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-brand-slate">
+            <ArrowUpDown className="w-3 h-3 text-brand-blue" />
+            <span>Urutan KW:</span>
+            <span className="font-semibold text-brand-navy">4 ➔ 5 ➔ 6 ➔ 1 ➔ 2 ➔ 3</span>
+          </div>
+
           {/* Search Box */}
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-500" />
+          <div className="relative flex-1 sm:w-56">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari Nomor Hak / NIB..."
-              className="w-full pl-9 pr-3 py-1.5 bg-zinc-50 border-2 border-brutal-dark rounded-xl text-xs font-bold text-brutal-dark placeholder-zinc-400 focus:outline-none focus:bg-white shadow-[2px_2px_0px_#111111]"
+              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 focus:border-brand-blue focus:bg-white rounded-lg text-xs font-medium text-brand-navy placeholder-slate-400 focus:outline-none transition-all"
             />
           </div>
 
@@ -110,17 +125,17 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onDownload}
-              className="brutal-btn bg-brutal-yellow hover:bg-brutal-yellowHover text-brutal-dark px-3 py-1.5 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              className="btn-primary-clearbit py-1.5 px-3 text-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>EXCEL (.XLSX)</span>
+              <span>Excel (.xlsx)</span>
             </button>
             <button
               onClick={onDownloadPdf}
-              className="brutal-btn bg-white hover:bg-zinc-100 text-brutal-dark px-2.5 py-1.5 text-xs font-black uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-              title="Download PDF"
+              className="btn-secondary-clearbit py-1.5 px-2.5 text-xs cursor-pointer"
+              title="Unduh Laporan PDF"
             >
-              <FileText className="w-3.5 h-3.5 text-red-600" />
+              <FileText className="w-3.5 h-3.5 text-red-500" />
               <span>PDF</span>
             </button>
           </div>
@@ -128,33 +143,32 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
       </div>
 
       {/* Table Container */}
-      <div className="border-2 border-brutal-dark rounded-xl overflow-hidden shadow-[2px_2px_0px_#111111] bg-white">
-        <div className="overflow-x-auto max-h-[460px]">
+      <div className="border border-brand-border rounded-xl overflow-hidden bg-white shadow-xs">
+        <div className="overflow-x-auto max-h-[480px]">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-[#111111] text-white sticky top-0 z-10">
+            <thead className="bg-slate-50 text-slate-600 sticky top-0 z-10 border-b border-brand-border">
               <tr>
-                <th className="py-2.5 px-3 font-black uppercase tracking-wider text-[10px] w-12 text-center border-r border-zinc-700">
-                  NO
+                <th className="py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] w-14 text-center border-r border-slate-200">
+                  No
                 </th>
                 {headers.map((col) => (
                   <th
                     key={col}
-                    className="py-2.5 px-3 font-black uppercase tracking-wider text-[11px] whitespace-nowrap border-r border-zinc-700 last:border-r-0"
+                    className={`py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap border-r border-slate-200 last:border-r-0 ${
+                      isAreaCol(col) ? 'text-right' : ''
+                    }`}
                   >
-                    <div className="flex items-center gap-1.5">
-                      <span>{col}</span>
-                      <CheckCircle2 className="w-3 h-3 text-brutal-green inline" />
-                    </div>
+                    <span>{col}</span>
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200 font-medium">
+            <tbody className="divide-y divide-slate-100 font-normal">
               {paginatedRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={headers.length + 1}
-                    className="py-8 text-center text-zinc-500 font-bold"
+                    className="py-10 text-center text-slate-400 font-medium"
                   >
                     Tidak ditemukan data yang cocok dengan pencarian "{searchTerm}"
                   </td>
@@ -168,35 +182,57 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                       key={rowIdx}
                       className={`transition-colors ${
                         isDuplicate 
-                          ? 'bg-amber-100/60 hover:bg-amber-200/60' 
-                          : 'hover:bg-[#FEFCE8] even:bg-zinc-50/70'
+                          ? 'bg-red-50/40 hover:bg-red-50/70' 
+                          : 'hover:bg-brand-blue/[0.02] even:bg-slate-50/40'
                       }`}
                     >
-                      <td className="py-2 px-3 text-center font-bold text-zinc-500 border-r border-zinc-200">
+                      <td className="py-2 px-3 text-center text-slate-400 border-r border-slate-100 font-medium">
                         <div className="flex items-center justify-center gap-1.5">
-                          <span>{globalIdx}</span>
+                          <span className="tabular-nums">{globalIdx}</span>
                           {isDuplicate && (
                             <span 
                               title="Data ini memiliki Nomor Hak, Surat Ukur, dan NIB yang identik dengan baris lain"
-                              className="text-[9px] bg-red-100 text-red-700 border border-red-400 px-1 py-0.5 rounded font-black tracking-wider"
+                              className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-bold tracking-tight"
                             >
                               DUPLIKAT
                             </span>
                           )}
                         </div>
                       </td>
-                      {row.map((cell, cellIdx) => (
-                        <td
-                          key={cellIdx}
-                          className="py-2 px-3 text-zinc-800 whitespace-nowrap border-r border-zinc-200 last:border-r-0 font-semibold"
-                        >
-                          {cell !== null && cell !== undefined && cell !== '' ? (
-                            String(cell)
-                          ) : (
-                            <span className="text-zinc-300 italic">-</span>
-                          )}
-                        </td>
-                      ))}
+                      {row.map((cell, cellIdx) => {
+                        const colName = headers[cellIdx] || '';
+                        const isKw = isKwCol(colName);
+                        const isArea = isAreaCol(colName);
+                        const isCode = isNumericCode(colName);
+                        const cellStr = cell !== null && cell !== undefined && cell !== '' ? String(cell) : '';
+
+                        return (
+                          <td
+                            key={cellIdx}
+                            className={`py-2 px-3 text-brand-navy whitespace-nowrap border-r border-slate-100 last:border-r-0 ${
+                              isArea ? 'text-right tabular-nums font-semibold' : ''
+                            } ${isCode ? 'tabular-nums font-medium' : ''}`}
+                          >
+                            {cellStr ? (
+                              isKw ? (
+                                <span
+                                  className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-bold tabular-nums ${
+                                    ['4', '5', '6'].includes(cellStr.trim())
+                                      ? 'bg-brand-purple/10 text-brand-purple border border-brand-purple/20'
+                                      : 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  KW {cellStr}
+                                </span>
+                              ) : (
+                                cellStr
+                              )
+                            ) : (
+                              <span className="text-slate-300 italic">-</span>
+                            )}
+                          </td>
+                        );
+                      })}
                     </tr>
                   );
                 })
@@ -207,18 +243,18 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
       </div>
 
       {/* Pagination Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs font-bold text-zinc-600">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-brand-slate">
         <div>
           Menampilkan baris{' '}
-          <span className="text-brutal-dark font-black">
+          <span className="text-brand-navy font-semibold tabular-nums">
             {filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}
           </span>{' '}
           sampai{' '}
-          <span className="text-brutal-dark font-black">
+          <span className="text-brand-navy font-semibold tabular-nums">
             {Math.min(currentPage * pageSize, filteredRows.length)}
           </span>{' '}
           dari{' '}
-          <span className="text-brutal-dark font-black">
+          <span className="text-brand-navy font-semibold tabular-nums">
             {filteredRows.length.toLocaleString('id-ID')}
           </span>{' '}
           baris total
@@ -228,23 +264,23 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="brutal-btn bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed p-1.5 rounded-lg border-2 border-brutal-dark shadow-brutal-sm cursor-pointer"
+            className="btn-secondary-clearbit p-1.5 rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="Halaman Sebelumnya"
           >
-            <ChevronLeft className="w-4 h-4 text-brutal-dark" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <span className="px-3 py-1 bg-zinc-100 border border-brutal-dark rounded-lg text-xs font-black text-brutal-dark">
+          <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-semibold text-brand-navy tabular-nums">
             {currentPage} / {totalPages}
           </span>
 
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="brutal-btn bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed p-1.5 rounded-lg border-2 border-brutal-dark shadow-brutal-sm cursor-pointer"
+            className="btn-secondary-clearbit p-1.5 rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="Halaman Selanjutnya"
           >
-            <ChevronRight className="w-4 h-4 text-brutal-dark" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>

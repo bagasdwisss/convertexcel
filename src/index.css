@@ -4,99 +4,59 @@
 
 @layer base {
   body {
-    background-color: #F6F5F0;
-    color: #111111;
+    @apply bg-brand-canvas text-brand-navy antialiased selection:bg-brand-blue/15 selection:text-brand-blue;
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
   }
 }
 
-/* Custom Neo-Brutalist utility classes */
-.brutal-card {
-  border: 2px solid #111111;
-  border-radius: 1rem; /* rounded-2xl */
-  box-shadow: 4px 4px 0px #111111;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+@layer utilities {
+  /* Latar Aurora Mesh Gradient khas Clearbit (versi halus untuk workspace) */
+  .bg-aurora-hero {
+    background-image:
+      radial-gradient(at 78% 35%, rgba(138, 123, 255, 0.28) 0px, transparent 55%),
+      radial-gradient(at 92% 80%, rgba(114, 209, 255, 0.24) 0px, transparent 50%),
+      radial-gradient(at 55% 65%, rgba(91, 50, 214, 0.12) 0px, transparent 48%);
+  }
+
+  /* Pola Dot Matrix / Data Network halus */
+  .bg-dot-matrix {
+    background-image: radial-gradient(rgba(91, 50, 214, 0.18) 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
+  }
+
+  /* Kartu Clean Enterprise pengganti gaya brutalist */
+  .card-clearbit {
+    @apply bg-white border border-brand-border rounded-card shadow-subtle-card transition-all duration-200;
+  }
+
+  /* Tombol CTA Primer dengan Colored Shadow */
+  .btn-primary-clearbit {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-cta-blue transition-all duration-200 hover:bg-brand-blueHover hover:shadow-cta-blue-hover hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  /* Tombol Sekunder Outlined (Gaya Navbar Clearbit) */
+  .btn-secondary-clearbit {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white border border-brand-navy/20 px-4 py-2.5 text-sm font-semibold text-brand-navy transition-all duration-200 hover:bg-slate-50 hover:border-brand-navy/40 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  /* Status Chip dengan Target Audience Dots */
+  .chip-clearbit {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 border;
+  }
 }
 
-.brutal-card-hover:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #111111;
-}
-
-.brutal-btn {
-  border: 2px solid #111111;
-  border-radius: 1rem; /* rounded-2xl */
-  box-shadow: 4px 4px 0px #111111;
-  font-weight: 700;
-  transition: all 0.12s ease-in-out;
-}
-
-.brutal-btn:hover:not(:disabled) {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #111111;
-}
-
-.brutal-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px #111111;
-}
-
-.brutal-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow: 2px 2px 0px #111111;
-}
-
-.brutal-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  background-color: #111111;
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.brutal-badge-yellow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
-  background-color: #FEF08A;
-  color: #111111;
-  border: 1.5px solid #111111;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.brutal-badge-red {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
-  background-color: #FECACA;
-  color: #991B1B;
-  border: 1.5px solid #111111;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-/* Custom scrollbar for preview table */
+/* Custom Clean Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6F5F0;
-  border: 1px solid #111111;
+  background: #F1F5F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #111111;
-  border-radius: 4px;
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }

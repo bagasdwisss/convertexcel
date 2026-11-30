@@ -1,5 +1,5 @@
 import React from 'react';
-import { Files, TableProperties } from 'lucide-react';
+import { Files, TableProperties, ArrowUpDown } from 'lucide-react';
 
 interface StatsBentoProps {
   totalFiles: number;
@@ -11,52 +11,83 @@ export const StatsBento: React.FC<StatsBentoProps> = ({
   totalRows,
 }) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {/* Metric 1: Total Files */}
-      <div className="brutal-card brutal-card-hover bg-brutal-green p-5 md:p-6 flex flex-col justify-between">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-black uppercase tracking-wider text-brutal-dark">
-            TOTAL FILE
+      <div className="card-clearbit p-5 flex flex-col justify-between hover:border-brand-blue/30 transition-all">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-brand-slate uppercase tracking-wider">
+            Total Berkas
           </span>
-          <div className="w-10 h-10 rounded-xl bg-white border-2 border-brutal-dark shadow-brutal-sm flex items-center justify-center">
-            <Files className="w-5 h-5 text-brutal-dark stroke-[2.5]" />
+          <div className="w-9 h-9 rounded-lg bg-brand-blue/10 text-brand-blue flex items-center justify-center">
+            <Files className="w-4 h-4 stroke-[2]" />
           </div>
         </div>
         <div>
-          <div className="text-4xl md:text-5xl font-black text-brutal-dark tracking-tight">
+          <div className="text-3xl md:text-4xl font-extrabold text-brand-navy tracking-tight tabular-nums">
             {totalFiles.toLocaleString('id-ID')}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="brutal-pill text-[10px] py-0.5 px-2.5 bg-brutal-dark text-white">
-              FILE EXCEL
+            <span className="text-[11px] font-semibold text-brand-blue bg-brand-blue/[0.08] px-2 py-0.5 rounded border border-brand-blue/20">
+              {totalFiles} Berkas Excel
             </span>
-            <span className="text-xs font-bold text-zinc-800">
-              {totalFiles > 0 ? 'Siap digabung' : 'Belum ada file diunggah'}
+            <span className="text-xs text-brand-slate">
+              {totalFiles > 0 ? 'Siap dikonsolidasi' : 'Belum ada berkas'}
             </span>
           </div>
         </div>
       </div>
 
       {/* Metric 2: Total Rows */}
-      <div className="brutal-card brutal-card-hover bg-brutal-blue p-5 md:p-6 flex flex-col justify-between">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-black uppercase tracking-wider text-brutal-dark">
-            TOTAL BARIS DATA
+      <div className="card-clearbit p-5 flex flex-col justify-between hover:border-brand-purple/30 transition-all">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-brand-slate uppercase tracking-wider">
+            Total Baris Bersih
           </span>
-          <div className="w-10 h-10 rounded-xl bg-white border-2 border-brutal-dark shadow-brutal-sm flex items-center justify-center">
-            <TableProperties className="w-5 h-5 text-brutal-dark stroke-[2.5]" />
+          <div className="w-9 h-9 rounded-lg bg-brand-purple/10 text-brand-purple flex items-center justify-center">
+            <TableProperties className="w-4 h-4 stroke-[2]" />
           </div>
         </div>
         <div>
-          <div className="text-4xl md:text-5xl font-black text-brutal-dark tracking-tight">
+          <div className="text-3xl md:text-4xl font-extrabold text-brand-navy tracking-tight tabular-nums">
             {totalRows.toLocaleString('id-ID')}
           </div>
           <div className="mt-2 flex items-center gap-2">
-            <span className="brutal-pill text-[10px] py-0.5 px-2.5 bg-brutal-dark text-white">
-              BARIS BERSIH
+            <span className="text-[11px] font-semibold text-brand-purple bg-brand-purple/[0.08] px-2 py-0.5 rounded border border-brand-purple/20">
+              Baris Valid
             </span>
-            <span className="text-xs font-bold text-zinc-800">
-              Tanpa duplikasi header
+            <span className="text-xs text-brand-slate">
+              Header otomatis dinormalisasi
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Metric 3: Sorting & Quality Rule */}
+      <div className="card-clearbit p-5 flex flex-col justify-between hover:border-emerald-300 transition-all">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-semibold text-brand-slate uppercase tracking-wider">
+            Aturan Pengurutan
+          </span>
+          <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <ArrowUpDown className="w-4 h-4 stroke-[2]" />
+          </div>
+        </div>
+        <div>
+          <div className="text-sm font-bold text-brand-navy tracking-tight flex items-center gap-1.5 pt-1">
+            <span className="px-1.5 py-0.5 rounded bg-brand-purple/10 text-brand-purple text-xs font-bold">KW 4</span>
+            <span className="text-slate-400">➔</span>
+            <span className="px-1.5 py-0.5 rounded bg-brand-purple/10 text-brand-purple text-xs font-bold">5</span>
+            <span className="text-slate-400">➔</span>
+            <span className="px-1.5 py-0.5 rounded bg-brand-purple/10 text-brand-purple text-xs font-bold">6</span>
+            <span className="text-slate-400">➔</span>
+            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-bold">1..3</span>
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+              Prioritas Aktif
+            </span>
+            <span className="text-xs text-brand-slate truncate">
+              Loncat otomatis bila absen
             </span>
           </div>
         </div>

@@ -1,9 +1,10 @@
 import React from 'react';
 import { 
-  FileSpreadsheet, 
   Download, 
   Trash2, 
-  FileText
+  FileText,
+  ShieldCheck,
+  CheckCircle2
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -25,43 +26,70 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onDownloadPdf,
   onClearAll,
   hasFiles,
+  totalRows,
+  totalFiles,
   isProcessing
 }) => {
   return (
-    <aside className="w-full lg:w-80 xl:w-96 bg-sidebar text-white flex flex-col shrink-0 border-r-2 border-brutal-dark p-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto justify-between z-20">
+    <aside className="w-full lg:w-80 xl:w-88 bg-white text-brand-navy flex flex-col shrink-0 border-r border-brand-border p-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto justify-between z-20">
       <div className="space-y-6">
         {/* Brand / Logo Area - Sticky agar tidak tergulir */}
-        <div className="sticky -top-5 z-30 bg-sidebar pt-5 pb-4 -mx-5 px-5 border-b-2 border-zinc-800 shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+        <div className="sticky -top-5 z-30 bg-white/95 backdrop-blur-md pt-5 pb-4 -mx-5 px-5 border-b border-brand-border shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-brutal-yellow rounded-2xl border-2 border-brutal-dark shadow-brutal flex items-center justify-center text-brutal-dark font-black text-2xl shrink-0">
-              <FileSpreadsheet className="w-7 h-7" />
+            {/* Clearbit-Style Geometric Land / Data Consolidation SVG Logo */}
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-blue via-indigo-600 to-brand-purple p-0.5 shadow-md shadow-brand-blue/20 shrink-0 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" className="w-9 h-9" fill="none">
+                <g>
+                  {/* Layer 3 */}
+                  <path d="M16 38L32 46L48 38" stroke="#85D4FF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.7" />
+                  {/* Layer 2 */}
+                  <path d="M16 31L32 39L48 31" stroke="#C7D2FE" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.9" />
+                  {/* Top Layer */}
+                  <polygon points="32,16 49,24.5 32,33 15,24.5" fill="#FFFFFF" fillOpacity="0.95" stroke="#FFFFFF" strokeWidth="2" strokeLinejoin="round" />
+                  {/* Parcel lines */}
+                  <path d="M23.5 20.25L40.5 28.75" stroke="#3B5BFF" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6" />
+                  <path d="M40.5 20.25L23.5 28.75" stroke="#3B5BFF" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6" />
+                  {/* Center Node */}
+                  <circle cx="32" cy="24.5" r="2.8" fill="#3B5BFF" />
+                  <circle cx="32" cy="24.5" r="1.2" fill="#85D4FF" />
+                </g>
+              </svg>
             </div>
-            <div>
-              <h1 className="text-xl font-black tracking-tight text-white">MERGEXLSX</h1>
-              <p className="text-xs text-zinc-400 font-semibold tracking-wide">
-                Penggabung Excel & Pembersih Kolom
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-lg font-extrabold tracking-tight text-brand-navy">MergeXlsx</h1>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-purple/10 text-brand-purple border border-brand-purple/20">
+                  Kantah Pro
+                </span>
+              </div>
+              <p className="text-xs text-brand-slate font-medium truncate">
+                Konsolidasi Data Pertanahan Presisi
               </p>
             </div>
           </div>
         </div>
 
-        {/* Status Pill Badge */}
-        <div className="bg-[#1C1C1E] border-2 border-zinc-800 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-zinc-400 uppercase tracking-wider text-[10px]">KEAMANAN DATA</span>
-            <span className="brutal-pill text-[9px] bg-brutal-green text-brutal-dark">
-              100% CLIENT-SIDE
+        {/* Status Privasi Lokal (Enterprise Security Pill Card) */}
+        <div className="bg-emerald-50/70 border border-emerald-200/70 rounded-xl p-3.5 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              100% Client-Side
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-white/80 px-2 py-0.5 rounded-md border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Lokal
             </span>
           </div>
-          <p className="text-xs text-zinc-300 leading-relaxed font-medium">
-            Data file Excel diproses langsung secara lokal di peramban Anda tanpa dikirim ke server.
+          <p className="text-xs text-emerald-800/90 leading-relaxed font-normal">
+            Diproses langsung di browser Anda. Data sertipikat tidak pernah dikirim ke server.
           </p>
         </div>
 
         {/* File Naming Section */}
-        <div className="bg-[#1C1C1E] border-2 border-zinc-800 rounded-2xl p-4 space-y-3">
-          <label className="block text-xs font-black uppercase tracking-wider text-zinc-300">
-            NAMA FILE HASIL GABUNGAN
+        <div className="card-clearbit p-4 space-y-3">
+          <label className="block text-xs font-semibold text-brand-navy">
+            Nama Berkas Hasil Gabungan
           </label>
           <div className="relative">
             <input
@@ -69,55 +97,58 @@ export const Sidebar: React.FC<SidebarProps> = ({
               value={customFileName}
               onChange={(e) => setCustomFileName(e.target.value)}
               placeholder="Contoh: Gabungan_Hak_Kecamatan"
-              className="w-full bg-[#111111] border-2 border-zinc-700 focus:border-brutal-yellow rounded-xl px-3 py-2.5 text-sm font-bold text-white placeholder-zinc-500 focus:outline-none transition-all shadow-[2px_2px_0px_#000000]"
+              className="w-full bg-white border border-slate-300 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 rounded-lg px-3 py-2 text-sm font-medium text-brand-navy placeholder-slate-400 focus:outline-none transition-all pr-14"
             />
-            <span className="absolute right-3 top-2.5 text-xs font-black text-zinc-500 select-none">
+            <span className="absolute right-2.5 top-2 text-xs font-semibold text-slate-400 select-none bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
               .xlsx
             </span>
           </div>
-          <p className="text-[11px] text-zinc-400 font-medium">
-            Ketik nama file yang diinginkan. Format <code className="text-brutal-yellow">.xlsx</code> akan otomatis ditambahkan.
+          <p className="text-[11px] text-brand-slate leading-normal">
+            Format ekstensi <span className="font-semibold text-brand-navy">.xlsx</span> dan <span className="font-semibold text-brand-navy">.pdf</span> disematkan otomatis saat mengunduh.
           </p>
         </div>
 
-        {/* Primary Action Button */}
-        <div className="space-y-3">
+        {/* Primary Action Button (Clearbit CTA Pattern) */}
+        <div className="space-y-2.5">
           <button
             onClick={onDownload}
             disabled={!hasFiles || isProcessing}
-            className="w-full brutal-btn bg-brutal-yellow hover:bg-brutal-yellowHover text-brutal-dark py-3.5 px-4 flex items-center justify-center gap-2 text-sm font-black uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full btn-primary-clearbit py-3 cursor-pointer"
           >
-            <Download className="w-5 h-5 stroke-[2.5]" />
-            <span>GABUNG & DOWNLOAD EXCEL</span>
+            <Download className="w-4 h-4 stroke-[2.2]" />
+            <span>Unduh Excel (.xlsx)</span>
           </button>
 
           <button
             onClick={onDownloadPdf}
             disabled={!hasFiles || isProcessing}
-            className="w-full brutal-btn bg-white hover:bg-zinc-100 text-brutal-dark py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full btn-secondary-clearbit py-2.5 cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-red-600 stroke-[2.5]" />
-            <span>DOWNLOAD SEBAGAI PDF</span>
+            <FileText className="w-4 h-4 text-red-500 stroke-[2]" />
+            <span>Unduh PDF (.pdf)</span>
           </button>
 
           {hasFiles && (
             <button
               onClick={onClearAll}
               type="button"
-              className="w-full brutal-btn bg-[#262626] hover:bg-red-950 text-red-400 hover:text-red-300 py-2.5 px-4 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer border-zinc-700 transition-all"
+              className="w-full py-2 px-3 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50/70 border border-transparent hover:border-red-200 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-1"
             >
-              <Trash2 className="w-4 h-4" />
-              <span>BERSIHKAN SEMUA FILE</span>
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Bersihkan semua berkas</span>
             </button>
           )}
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="pt-6 border-t border-zinc-800">
-        <div className="flex items-center justify-between text-[11px] text-zinc-500 font-semibold">
-          <span>Excel Consolidator</span>
-          <span>Vercel Ready</span>
+      <div className="pt-5 border-t border-brand-border mt-6">
+        <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-brand-blue" />
+            Kantah Medan • BPN
+          </span>
+          <span>Vercel Edge Ready</span>
         </div>
       </div>
     </aside>

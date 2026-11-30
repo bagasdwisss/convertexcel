@@ -443,11 +443,12 @@ export function downloadMergedPdf(
   const titleText = (customFileName || 'Hasil_Gabungan_Excel').replace(/\.xlsx$/i, '');
   doc.setFontSize(13);
   doc.setFont('helvetica', 'bold');
-  doc.text(titleText, 14, 14);
+  doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
+  doc.text(titleText, 14, 13);
 
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100);
+  doc.setTextColor(82, 91, 118); // Slate (#525B76)
   const dateStr = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
@@ -455,7 +456,12 @@ export function downloadMergedPdf(
     hour: '2-digit',
     minute: '2-digit',
   });
-  doc.text(`Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`, 14, 19);
+  doc.text(`Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`, 14, 18);
+
+  // Brand blue accent line under title
+  doc.setDrawColor(59, 91, 255); // Primary Blue (#3B5BFF)
+  doc.setLineWidth(0.5);
+  doc.line(14, 20.5, doc.internal.pageSize.getWidth() - 14, 20.5);
 
   // Table
   autoTable(doc, {
@@ -464,7 +470,7 @@ export function downloadMergedPdf(
     body: sortedRows.map(row => row.map(cell => (cell !== null && cell !== undefined ? String(cell) : '-'))),
     theme: 'grid',
     headStyles: {
-      fillColor: [17, 17, 17], // #111111 matching neubrutalism
+      fillColor: [30, 35, 64], // Deep Navy (#1E2340)
       textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: headers.length > 8 ? 7.5 : 8.5,
@@ -472,14 +478,16 @@ export function downloadMergedPdf(
     },
     bodyStyles: {
       fontSize: headers.length > 8 ? 7 : 8,
-      textColor: [30, 30, 30],
+      textColor: [30, 35, 64],
     },
     alternateRowStyles: {
-      fillColor: [248, 248, 246],
+      fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
     },
     styles: {
       cellPadding: headers.length > 8 ? 1.5 : 2,
       overflow: 'linebreak',
+      lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
+      lineWidth: 0.2,
     },
     margin: { top: 23, left: 14, right: 14, bottom: 14 },
     didDrawPage: (data) => {

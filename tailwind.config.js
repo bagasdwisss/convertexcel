@@ -6,33 +6,29 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        canvas: '#F6F5F0',
-        sidebar: '#121212',
-        sidebarCard: '#1E1E1E',
-        brutal: {
-          dark: '#111111',
-          yellow: '#FEF08A',
-          yellowHover: '#FDE047',
-          pink: '#FBCFE8',
-          pinkHover: '#F9A8D4',
-          green: '#BBF7D0',
-          greenHover: '#86EFAC',
-          blue: '#BAE6FD',
-          blueHover: '#7DD3FC',
-          purple: '#E9D5FF',
-          orange: '#FED7AA',
-        }
-      },
-      boxShadow: {
-        'brutal': '4px 4px 0px #111111',
-        'brutal-lg': '6px 6px 0px #111111',
-        'brutal-sm': '2px 2px 0px #111111',
-        'brutal-dark': '4px 4px 0px #000000',
-      },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
-      }
+      },
+      colors: {
+        brand: {
+          navy: '#1E2340',
+          slate: '#525B76',
+          blue: '#3B5BFF',
+          blueHover: '#2E4AE6',
+          purple: '#5B32D6',
+          canvas: '#F8FAFC',
+          border: '#E2E8F0',
+        },
+      },
+      boxShadow: {
+        'cta-blue': '0 8px 20px -4px rgba(59, 91, 255, 0.42)',
+        'cta-blue-hover': '0 12px 24px -4px rgba(59, 91, 255, 0.52)',
+        'floating-card': '0 20px 50px -12px rgba(30, 35, 64, 0.10)',
+        'subtle-card': '0 1px 3px rgba(30, 35, 64, 0.05), 0 1px 2px rgba(30, 35, 64, 0.03)',
+      },
+      borderRadius: {
+        card: '14px',
+      },
     },
   },
   plugins: [],
