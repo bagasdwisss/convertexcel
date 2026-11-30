@@ -13,35 +13,35 @@
   /* Latar Aurora Mesh Gradient khas Clearbit (versi halus untuk workspace) */
   .bg-aurora-hero {
     background-image:
-      radial-gradient(at 78% 35%, rgba(138, 123, 255, 0.28) 0px, transparent 55%),
-      radial-gradient(at 92% 80%, rgba(114, 209, 255, 0.24) 0px, transparent 50%),
-      radial-gradient(at 55% 65%, rgba(91, 50, 214, 0.12) 0px, transparent 48%);
+      radial-gradient(at 78% 35%, rgba(138, 123, 255, 0.25) 0px, transparent 55%),
+      radial-gradient(at 92% 80%, rgba(114, 209, 255, 0.22) 0px, transparent 50%),
+      radial-gradient(at 55% 65%, rgba(91, 50, 214, 0.10) 0px, transparent 48%);
   }
 
   /* Pola Dot Matrix / Data Network halus */
   .bg-dot-matrix {
-    background-image: radial-gradient(rgba(91, 50, 214, 0.18) 1.25px, transparent 1.25px);
+    background-image: radial-gradient(rgba(91, 50, 214, 0.15) 1.25px, transparent 1.25px);
     background-size: 20px 20px;
   }
 
-  /* Kartu Clean Enterprise pengganti gaya brutalist */
+  /* Kartu Clean Enterprise dengan sudut halus rounded-2xl */
   .card-clearbit {
-    @apply bg-white border border-brand-border rounded-card shadow-subtle-card transition-all duration-200;
+    @apply bg-white border border-brand-border rounded-2xl shadow-subtle-card transition-all duration-200;
   }
 
   /* Tombol CTA Primer dengan Colored Shadow */
   .btn-primary-clearbit {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-cta-blue transition-all duration-200 hover:bg-brand-blueHover hover:shadow-cta-blue-hover hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white shadow-cta-blue transition-all duration-200 hover:bg-brand-blueHover hover:shadow-cta-blue-hover hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
   }
 
   /* Tombol Sekunder Outlined (Gaya Navbar Clearbit) */
   .btn-secondary-clearbit {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white border border-brand-navy/20 px-4 py-2.5 text-sm font-semibold text-brand-navy transition-all duration-200 hover:bg-slate-50 hover:border-brand-navy/40 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-brand-navy/20 px-4 py-2.5 text-sm font-semibold text-brand-navy transition-all duration-200 hover:bg-slate-50 hover:border-brand-navy/40 disabled:opacity-50 disabled:pointer-events-none;
   }
 
-  /* Status Chip dengan Target Audience Dots */
+  /* Status Chip dengan Target Audience Dots (Pill Halus rounded-full) */
   .chip-clearbit {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all duration-150 border;
+    @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition-all duration-150 border;
   }
 }
 
