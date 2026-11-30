@@ -73,6 +73,25 @@ export function getKwPriority(val: any): number {
   return KW_PRIORITY_ORDER[kwNum] ?? 999;
 }
 
+/**
+ * Normalizes a KW value into standard format "KW 1" through "KW 6".
+ * Eliminates duplicate prefixes such as "KW KW4" or "KW-4".
+ */
+export function normalizeKwString(val: any): string {
+  if (val === null || val === undefined) return '';
+  const str = String(val).trim();
+  if (!str || str === '-') return '-';
+
+  const kwNum = extractKwNumber(str);
+  if (kwNum >= 1 && kwNum <= 6) {
+    return `KW ${kwNum}`;
+  }
+
+  // Fallback: strip any duplicate "KW" prefixes and ensure single "KW "
+  const cleaned = str.replace(/^(KW[\s._-]*)+/i, 'KW ').trim();
+  return cleaned || str;
+}
+
 export interface ColumnDefinition {
   key: string;
   name: string;
@@ -238,7 +257,15 @@ export function mergeParsedFiles(
       const remappedRow = masterHeaders.map(targetHeader => {
         const normTarget = normalizeHeader(targetHeader);
         const colIdx = fileHeaderMap[normTarget];
-        return colIdx !== undefined ? row[colIdx] ?? '' : '';
+        let val = colIdx !== undefined ? row[colIdx] ?? '' : '';
+
+        // Normalize KW values to clean standard "KW X" format
+        if (normTarget === 'kw' || normTarget.includes('kualitaswilayah')) {
+          if (val !== '' && val !== null && val !== undefined) {
+            val = normalizeKwString(val);
+          }
+        }
+        return val;
       });
       mergedRows.push(remappedRow);
     }

@@ -8,6 +8,7 @@ import {
   Eye,
   FileText
 } from 'lucide-react';
+import { normalizeKwString } from '../utils/excelMerger';
 
 interface DataPreviewTableProps {
   headers: string[];
@@ -207,15 +208,21 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                           >
                             {cellStr ? (
                               isKw ? (
-                                <span
-                                  className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-bold tabular-nums ${
-                                    ['4', '5', '6'].includes(cellStr.trim())
-                                      ? 'bg-brand-purple/10 text-brand-purple border border-brand-purple/20'
-                                      : 'bg-slate-100 text-slate-700'
-                                  }`}
-                                >
-                                  KW {cellStr}
-                                </span>
+                                (() => {
+                                  const kwDisplay = normalizeKwString(cellStr);
+                                  const isPriority = ['4', '5', '6'].some(num => kwDisplay.includes(num));
+                                  return (
+                                    <span
+                                      className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+                                        isPriority
+                                          ? 'bg-brand-purple/10 text-brand-purple border border-brand-purple/20'
+                                          : 'bg-slate-100 text-slate-700 border border-slate-200/60'
+                                      }`}
+                                    >
+                                      {kwDisplay}
+                                    </span>
+                                  );
+                                })()
                               ) : (
                                 cellStr
                               )
