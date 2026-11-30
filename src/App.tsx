@@ -121,7 +121,7 @@ export default function App() {
     }
   };
 
-  // Download Merged PDF (sinkron dengan jumlah baris per halaman pada preview)
+  // Download Merged PDF (otomatis terisi penuh hingga batas bawah setiap lembar)
   const handleDownloadPdf = () => {
     if (parsedFiles.length === 0 || rows.length === 0) {
       setErrorMessage('Tidak ada data untuk diunduh.');
@@ -130,9 +130,9 @@ export default function App() {
 
     try {
       const finalName = customFileName.trim() || 'Hasil_Gabungan_Excel';
-      downloadMergedPdf(headers, rows, finalName, pageSize);
+      downloadMergedPdf(headers, rows, finalName);
       fireConfetti();
-      setSuccessToast(`Laporan PDF "${finalName}.pdf" berhasil diunduh (sinkron ${Math.min(pageSize, 25)} baris/halaman)!`);
+      setSuccessToast(`Laporan PDF "${finalName}.pdf" berhasil diunduh (terisi penuh hingga batas bawah lembar)!`);
       setTimeout(() => setSuccessToast(null), 5000);
     } catch (err: any) {
       setErrorMessage(`Gagal mengunduh PDF: ${err?.message || 'Error tidak diketahui'}`);

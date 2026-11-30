@@ -186,16 +186,14 @@ Untuk mencegah kesalahan sertipikat ganda tanpa menghilangkan data penting:
    - Menggunakan kalkulasi lebar kolom otomatis (*auto-fit column width*) agar teks tidak terpotong (tidak muncul `###`).
    - Menyertakan fitur *AutoFilter* bawaan Excel pada baris judul kolom.
    - Nama berkas otomatis mengikuti nama yang diketik pada kolom input di sidebar (contoh: `Nama_File.xlsx`).
-2. **Download PDF (.pdf) & Sinkronisasi Baris 1:1 dengan Preview**:
+2. **Download PDF (.pdf) & Pengisian Penuh hingga Batas Bawah Lembar**:
    - Menggunakan `jsPDF` dengan orientasi **A4 Landscape** agar dapat memuat 7 hingga 13 kolom dengan proporsi seimbang.
-   - **Sinkronisasi Baris 1:1**: Jumlah baris per halaman pada cetakan PDF disinkronkan langsung dengan jumlah baris pada tabel pratinjau web (baku: **20 baris per halaman**, dapat diubah ke 15, 20, 25 baris).
-   - **Kesesuaian Halaman**: Halaman 1 pada pratinjau web memuat persis baris yang sama dengan Halaman 1 pada dokumen PDF (misalnya Baris 1 s/d 20).
+   - **Fit Penuh Sampai Bawah (*Full-Page Continuous Flow*)**: Baris data dialirkan secara kontinu mengisi setiap lembar penuh dari atas hingga batas bawah kertas (~22–32 baris per lembar tergantung ada/tidaknya teks panjang yang melipat), mengeliminasi area kosong di bawah tabel dan menghemat pemakaian halaman.
+   - **Sinkronisasi Baris Cerdas per Halaman**: Setiap lembar secara otomatis melacak rentang baris data riil yang termuat di lembar tersebut (misalnya: *Menampilkan baris 1 s/d 30 dari 263 baris total* pada *Halaman 1 dari 9*).
    - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`).
-   - **Kalkulasi Lebar Kolom Proporsional**: Kolom dihitung otomatis berdasarkan bobot domain data pertanahan BPN (Nomor Hak ~48mm, Surat Ukur ~38mm, NIB ~28mm, Luas ~22mm rata kanan, Produk ~30mm, KW ~20mm rata tengah, dsb.) tepat mengisi 269mm area cetak A4 Landscape tanpa terpotong atau tumpang tindih.
+   - **Kalkulasi Lebar Kolom Proporsional**: Kolom dihitung otomatis berdasarkan bobot domain data pertanahan BPN tepat mengisi 269mm area cetak A4 Landscape tanpa terpotong atau tumpang tindih.
    - **Pembersihan Kolom Hantu (*Ghost Column Filtering*)**: Kolom tanpa judul atau kolom kosong dari berkas Excel otomatis dibersihkan sehingga tidak muncul kolom kosong tanpa nama di tabel.
-   - **Fit Utuh per Lembar (*Sheet-Fit Auto Scaling*)**: Menggunakan penskalaan vertikal adaptif dan pembatasan pemutusan halaman (`pageBreak: 'avoid'`) sehingga seluruh baris pada kelompok halaman tersebut (misalnya 20 baris) dijamin 100% muat utuh dan rapi di dalam satu lembar sebelum melanjutkan ke lembar berikutnya, tanpa ada baris tercecer atau halaman hampir kosong.
-   - Penyesuaian ukuran huruf (*font scale*) dan padding sel otomatis berdasarkan kepadatan baris dan kolom.
-   - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
+   - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris riil pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
 
 ---
 

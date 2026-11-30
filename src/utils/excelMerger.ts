@@ -446,14 +446,14 @@ export function downloadMergedExcel(
 }
 
 /**
- * Export consolidated data to PDF file (landscape format)
- * Synchronized with the web preview table row count per page.
+ * Export consolidated data to PDF file (landscape format).
+ * Otomatis mengisi baris penuh hingga batas bawah setiap lembar (fit sampai paling bawah).
  */
 export function downloadMergedPdf(
   headers: string[],
   rows: (string | number | null | undefined)[][],
   customFileName: string,
-  rowsPerPage: number = 20
+  _rowsPerPage?: number
 ): void {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -564,9 +564,6 @@ export function downloadMergedPdf(
     }
   });
 
-  // Batas aman baris per halaman pada A4 Landscape (maksimal 25 agar tidak tumpah ke halaman berikutnya)
-  const effectiveRowsPerPage = Math.min(Math.max(rowsPerPage, 5), 25);
-  const totalPages = Math.max(1, Math.ceil(sortedRows.length / effectiveRowsPerPage));
   const titleText = (customFileName || 'Hasil_Gabungan_Excel').replace(/\.xlsx$/i, '');
   const dateStr = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
@@ -576,102 +573,103 @@ export function downloadMergedPdf(
     minute: '2-digit',
   });
 
-  // Skala ukuran teks & padding adaptif agar seluruh baris pada halaman ini 100% muat di satu lembar
-  // Tinggi kertas A4 Landscape = 210mm. Area tabel tersedia = 210 - 21 (atas) - 14 (bawah) = 175mm.
-  const isHighDensity = effectiveRowsPerPage > 20 || effectiveHeaders.length > 8;
-  const isMediumDensity = effectiveRowsPerPage >= 16 || effectiveHeaders.length >= 7;
+  // Skala ukuran font & padding agar baris terisi penuh dan padat sampai batas bawah lembar (bottom margin 12mm)
+  const isWideTable = effectiveHeaders.length > 8;
+  const tableFontSize = isWideTable ? 6.5 : 7.2;
+  const tableCellPadding = isWideTable
+    ? { top: 0.9, bottom: 0.9, left: 1.2, right: 1.2 }
+    : { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 };
 
-  const tableFontSize = isHighDensity ? 6.2 : (isMediumDensity ? 6.8 : 7.2);
-  const tableCellPadding = isHighDensity
-    ? { top: 0.6, bottom: 0.6, left: 1.0, right: 1.0 }
-    : (isMediumDensity
-        ? { top: 0.8, bottom: 0.8, left: 1.2, right: 1.2 }
-        : { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 });
+  const pageRowRanges: Record<number, { start: number; end: number }> = {};
 
-  for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
-    if (pageIdx > 0) {
-      doc.addPage();
-    }
-
-    const startRowIdx = pageIdx * effectiveRowsPerPage;
-    const endRowIdx = Math.min(startRowIdx + effectiveRowsPerPage, sortedRows.length);
-    const pageRows = sortedRows.slice(startRowIdx, endRowIdx);
-
-    // Header Title (konsisten di setiap halaman)
-    doc.setFontSize(13);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
-    doc.text(titleText, 14, 12);
-
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(82, 91, 118); // Slate (#525B76)
-    doc.text(
-      `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
-      14,
-      17
-    );
-
-    // Table slice untuk halaman ini (difitkan rapi dalam 1 lembar tanpa baris tercecer)
-    autoTable(doc, {
-      startY: 21,
-      head: [effectiveHeaders],
-      body: pageRows.map(row =>
-        row.map((cell, colIdx) => {
-          if (cell === null || cell === undefined || cell === '') return '-';
-          const normHeader = normalizeHeader(effectiveHeaders[colIdx]);
-          if (normHeader === 'kw' || normHeader.includes('kualitaswilayah')) {
-            return normalizeKwString(cell);
-          }
-          return String(cell);
-        })
-      ),
-      theme: 'grid',
-      headStyles: {
-        fillColor: [30, 35, 64], // Deep Navy (#1E2340)
-        textColor: [255, 255, 255],
-        fontStyle: 'bold',
-        fontSize: tableFontSize + 0.6,
-        valign: 'middle',
-        cellPadding: { top: 1.2, bottom: 1.2, left: tableCellPadding.left, right: tableCellPadding.right },
-      },
-      bodyStyles: {
-        fontSize: tableFontSize,
-        textColor: [30, 35, 64],
-        valign: 'middle',
-      },
-      alternateRowStyles: {
-        fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
-      },
-      columnStyles: columnStyles,
-      styles: {
-        cellPadding: tableCellPadding,
-        overflow: 'linebreak',
-        lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
-        lineWidth: 0.2,
-      },
-      margin: { top: 21, left: 14, right: 14, bottom: 12 },
-      pageBreak: 'avoid',
-      rowPageBreak: 'avoid',
-      didParseCell: (data) => {
-        if (data.section === 'head') {
-          const spec = columnWeights[data.column.index];
-          if (spec) {
-            data.cell.styles.halign = spec.halign;
-          }
+  // Table dialirkan secara kontinu agar mengisi setiap lembar penuh hingga bagian paling bawah
+  autoTable(doc, {
+    startY: 21,
+    head: [effectiveHeaders],
+    body: sortedRows.map(row =>
+      row.map((cell, colIdx) => {
+        if (cell === null || cell === undefined || cell === '') return '-';
+        const normHeader = normalizeHeader(effectiveHeaders[colIdx]);
+        if (normHeader === 'kw' || normHeader.includes('kualitaswilayah')) {
+          return normalizeKwString(cell);
         }
-      },
-    });
+        return String(cell);
+      })
+    ),
+    theme: 'grid',
+    headStyles: {
+      fillColor: [30, 35, 64], // Deep Navy (#1E2340)
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: tableFontSize + 0.6,
+      valign: 'middle',
+      cellPadding: { top: 1.4, bottom: 1.4, left: tableCellPadding.left, right: tableCellPadding.right },
+    },
+    bodyStyles: {
+      fontSize: tableFontSize,
+      textColor: [30, 35, 64],
+      valign: 'middle',
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
+    },
+    columnStyles: columnStyles,
+    styles: {
+      cellPadding: tableCellPadding,
+      overflow: 'linebreak',
+      lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
+      lineWidth: 0.2,
+    },
+    margin: { top: 21, left: 14, right: 14, bottom: 12 },
+    showHead: 'everyPage',
+    didDrawPage: () => {
+      // Header Title & Waktu Cetak di setiap halaman
+      doc.setFontSize(13);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
+      doc.text(titleText, 14, 12);
 
-    // Page footer: sinkron dengan baris yang ditampilkan di web
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(82, 91, 118); // Slate (#525B76)
+      doc.text(
+        `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
+        14,
+        17
+      );
+    },
+    didDrawCell: (data) => {
+      if (data.section === 'head') {
+        const spec = columnWeights[data.column.index];
+        if (spec) {
+          data.cell.styles.halign = spec.halign;
+        }
+      } else if (data.section === 'body') {
+        const pageNum = data.pageNumber;
+        const rowIndex = data.row.index + 1;
+        if (!pageRowRanges[pageNum]) {
+          pageRowRanges[pageNum] = { start: rowIndex, end: rowIndex };
+        } else {
+          pageRowRanges[pageNum].end = rowIndex;
+        }
+      }
+    },
+  });
+
+  // Footer di setiap halaman: sinkron dengan baris riil yang tertera di halaman tersebut
+  const totalPages = doc.getNumberOfPages();
+  for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+    doc.setPage(pageNum);
+
     doc.setFontSize(7.5);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(130, 140, 160);
 
-    const rangeText = `Menampilkan baris ${startRowIdx + 1} s/d ${endRowIdx} dari ${sortedRows.length.toLocaleString('id-ID')} baris total`;
+    const range = pageRowRanges[pageNum] || { start: 1, end: sortedRows.length };
+    const rangeText = `Menampilkan baris ${range.start} s/d ${range.end} dari ${sortedRows.length.toLocaleString('id-ID')} baris total`;
     doc.text(rangeText, 14, doc.internal.pageSize.getHeight() - 6);
 
-    const pageText = `Halaman ${pageIdx + 1} dari ${totalPages}`;
+    const pageText = `Halaman ${pageNum} dari ${totalPages}`;
     doc.text(
       pageText,
       doc.internal.pageSize.getWidth() - 14 - doc.getTextWidth(pageText),
