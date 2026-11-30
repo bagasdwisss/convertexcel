@@ -193,7 +193,8 @@ Untuk mencegah kesalahan sertipikat ganda tanpa menghilangkan data penting:
    - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`).
    - **Kalkulasi Lebar Kolom Proporsional**: Kolom dihitung otomatis berdasarkan bobot domain data pertanahan BPN (Nomor Hak ~48mm, Surat Ukur ~38mm, NIB ~28mm, Luas ~22mm rata kanan, Produk ~30mm, KW ~20mm rata tengah, dsb.) tepat mengisi 269mm area cetak A4 Landscape tanpa terpotong atau tumpang tindih.
    - **Pembersihan Kolom Hantu (*Ghost Column Filtering*)**: Kolom tanpa judul atau kolom kosong dari berkas Excel otomatis dibersihkan sehingga tidak muncul kolom kosong tanpa nama di tabel.
-   - Penyesuaian ukuran huruf (*font scale*) dan padding sel otomatis saat kolom berjumlah banyak.
+   - **Fit Utuh per Lembar (*Sheet-Fit Auto Scaling*)**: Menggunakan penskalaan vertikal adaptif dan pembatasan pemutusan halaman (`pageBreak: 'avoid'`) sehingga seluruh baris pada kelompok halaman tersebut (misalnya 20 baris) dijamin 100% muat utuh dan rapi di dalam satu lembar sebelum melanjutkan ke lembar berikutnya, tanpa ada baris tercecer atau halaman hampir kosong.
+   - Penyesuaian ukuran huruf (*font scale*) dan padding sel otomatis berdasarkan kepadatan baris dan kolom.
    - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
 
 ---

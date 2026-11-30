@@ -508,19 +508,19 @@ export function downloadMergedPdf(
   const printableWidth = 269;
 
   const COLUMN_SPECS: Record<string, { weight: number; halign: 'left' | 'center' | 'right' }> = {
-    nomor_hak: { weight: 48, halign: 'left' },
-    surat_ukur: { weight: 38, halign: 'left' },
-    nib: { weight: 28, halign: 'left' },
-    luas: { weight: 22, halign: 'right' },
-    produk: { weight: 30, halign: 'left' },
-    kw: { weight: 20, halign: 'center' },
-    tipe_hak: { weight: 28, halign: 'left' },
-    pemilik_pertama: { weight: 42, halign: 'left' },
-    pemilik_akhir: { weight: 42, halign: 'left' },
-    luas_peta: { weight: 22, halign: 'right' },
-    validator_tekstual: { weight: 28, halign: 'left' },
-    validator_peta: { weight: 28, halign: 'left' },
-    blokir_internal: { weight: 22, halign: 'center' },
+    nomor_hak: { weight: 46, halign: 'left' },
+    surat_ukur: { weight: 36, halign: 'left' },
+    nib: { weight: 26, halign: 'left' },
+    luas: { weight: 20, halign: 'right' },
+    produk: { weight: 26, halign: 'left' },
+    kw: { weight: 18, halign: 'center' },
+    tipe_hak: { weight: 26, halign: 'left' },
+    pemilik_pertama: { weight: 48, halign: 'left' },
+    pemilik_akhir: { weight: 48, halign: 'left' },
+    luas_peta: { weight: 20, halign: 'right' },
+    validator_tekstual: { weight: 26, halign: 'left' },
+    validator_peta: { weight: 26, halign: 'left' },
+    blokir_internal: { weight: 20, halign: 'center' },
   };
 
   const columnWeights = effectiveHeaders.map(h => {
@@ -576,6 +576,18 @@ export function downloadMergedPdf(
     minute: '2-digit',
   });
 
+  // Skala ukuran teks & padding adaptif agar seluruh baris pada halaman ini 100% muat di satu lembar
+  // Tinggi kertas A4 Landscape = 210mm. Area tabel tersedia = 210 - 21 (atas) - 14 (bawah) = 175mm.
+  const isHighDensity = effectiveRowsPerPage > 20 || effectiveHeaders.length > 8;
+  const isMediumDensity = effectiveRowsPerPage >= 16 || effectiveHeaders.length >= 7;
+
+  const tableFontSize = isHighDensity ? 6.2 : (isMediumDensity ? 6.8 : 7.2);
+  const tableCellPadding = isHighDensity
+    ? { top: 0.6, bottom: 0.6, left: 1.0, right: 1.0 }
+    : (isMediumDensity
+        ? { top: 0.8, bottom: 0.8, left: 1.2, right: 1.2 }
+        : { top: 1.1, bottom: 1.1, left: 1.4, right: 1.4 });
+
   for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
     if (pageIdx > 0) {
       doc.addPage();
@@ -600,9 +612,7 @@ export function downloadMergedPdf(
       17
     );
 
-    // Garis biru di atas tabel telah dihapus sesuai permintaan agar tampilan PDF bersih dan lapang
-
-    // Table slice untuk halaman ini (sinkron dengan tampilan preview di web)
+    // Table slice untuk halaman ini (difitkan rapi dalam 1 lembar tanpa baris tercecer)
     autoTable(doc, {
       startY: 21,
       head: [effectiveHeaders],
@@ -621,11 +631,12 @@ export function downloadMergedPdf(
         fillColor: [30, 35, 64], // Deep Navy (#1E2340)
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: effectiveHeaders.length > 8 ? 7 : 8,
+        fontSize: tableFontSize + 0.6,
         valign: 'middle',
+        cellPadding: { top: 1.2, bottom: 1.2, left: tableCellPadding.left, right: tableCellPadding.right },
       },
       bodyStyles: {
-        fontSize: effectiveHeaders.length > 8 ? 6.5 : 7.5,
+        fontSize: tableFontSize,
         textColor: [30, 35, 64],
         valign: 'middle',
       },
@@ -634,12 +645,14 @@ export function downloadMergedPdf(
       },
       columnStyles: columnStyles,
       styles: {
-        cellPadding: effectiveHeaders.length > 8 ? 1.2 : 1.8,
+        cellPadding: tableCellPadding,
         overflow: 'linebreak',
         lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
         lineWidth: 0.2,
       },
       margin: { top: 21, left: 14, right: 14, bottom: 12 },
+      pageBreak: 'avoid',
+      rowPageBreak: 'avoid',
       didParseCell: (data) => {
         if (data.section === 'head') {
           const spec = columnWeights[data.column.index];
