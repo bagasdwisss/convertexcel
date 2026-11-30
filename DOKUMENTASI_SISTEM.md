@@ -1,4 +1,4 @@
-# 📑 DOKUMENTASI SISTEM & ARSITEKTUR: MERGEXLSX (KANTAH PRO)
+# 📑 DOKUMENTASI SISTEM & ARSITEKTUR: MERGEXLSX (KANTAH)
 
 Dokumentasi lengkap mengenai arsitektur sistem, struktur modul, alur data (*data pipeline*), logika bisnis pertanahan, dan fitur-fitur yang terdapat pada aplikasi web **MergeXlsx**.
 
@@ -6,7 +6,7 @@ Dokumentasi lengkap mengenai arsitektur sistem, struktur modul, alur data (*data
 
 ## 📌 1. Ringkasan Sistem (Executive Summary)
 
-* **Nama Aplikasi**: MergeXlsx (Kantah Pro)
+* **Nama Aplikasi**: MergeXlsx (Kantah)
 * **Repositori GitHub**: [https://github.com/bagasdwisss/convertexcel](https://github.com/bagasdwisss/convertexcel)
 * **Tujuan Utama**: Menggabungkan banyak berkas Excel data hak atas tanah kantor pertanahan (BPN) menjadi satu dokumen konsolidasi yang bersih, terstruktur, tervalidasi, serta dapat diekspor ke format **Excel (.xlsx)** dan **PDF (.pdf)**.
 * **Keamanan & Privasi**: **100% Client-Side**. Seluruh pembacaan, penyaringan, dan pengolahan berkas dilakukan langsung di dalam browser pengguna (peramban) menggunakan Web API dan JavaScript engine. Tidak ada data sertipikat atau nama pemilik yang diunggah ke server pihak ketiga.

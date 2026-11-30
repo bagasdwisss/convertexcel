@@ -6,9 +6,7 @@ import {
   X,
   Layers,
   Search,
-  FileCheck2,
-  ShieldCheck,
-  ArrowUpDown
+  FileCheck2
 } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { DropzoneCard } from './components/DropzoneCard';
@@ -160,11 +158,11 @@ export default function App() {
         {/* Subtle Ambient Aurora Glow on Top-Right Corner */}
         <div className="absolute top-0 right-0 w-[550px] h-[350px] bg-aurora-hero opacity-60 pointer-events-none" />
 
-        <div className="p-4 md:p-8 lg:p-10 space-y-6 max-w-6xl mx-auto relative z-10">
+        <div className="p-4 sm:p-6 md:p-8 lg:p-10 space-y-5 sm:space-y-6 max-w-6xl mx-auto relative z-10">
           {/* Toast / Notification Banner */}
           {successToast && (
             <div className="card-clearbit bg-emerald-50/90 border-emerald-200/80 p-3.5 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
-              <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-emerald-900">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-emerald-900">
                 <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{successToast}</span>
               </div>
@@ -180,7 +178,7 @@ export default function App() {
           {/* Error Alert */}
           {errorMessage && (
             <div className="card-clearbit bg-red-50/90 border-red-200 p-3.5 flex items-center justify-between gap-3 text-red-950">
-              <div className="flex items-center gap-2.5 text-xs md:text-sm font-semibold text-red-900">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-red-900">
                 <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -195,35 +193,35 @@ export default function App() {
 
           {/* FASE 1: EMPTY STATE (SPLIT HERO CLEARBIT STYLE) */}
           {parsedFiles.length === 0 ? (
-            <div className="py-6 md:py-12 space-y-12">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="py-4 sm:py-8 md:py-12 space-y-8 sm:space-y-12">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                 {/* Left Column: Clearbit Hero Narrative */}
-                <div className="lg:col-span-6 space-y-6">
+                <div className="lg:col-span-6 space-y-4 sm:space-y-6">
                   {/* Trust Badge */}
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/[0.07] border border-brand-blue/20 text-brand-blue text-xs font-semibold">
                     <span className="w-2 h-2 rounded-full bg-brand-blue animate-pulse" />
                     100% Client-Side • Data Aman di Browser
                   </div>
 
-                  {/* 3-line Punchy Headline */}
-                  <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-brand-navy tracking-tight leading-[1.12]">
+                  {/* Headline */}
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-brand-navy tracking-tight leading-snug sm:leading-tight">
                     Konsolidasi data pertanahan secara presisi.
                   </h1>
 
-                  {/* Clearbit Subheadline */}
-                  <p className="text-base text-brand-slate leading-relaxed">
-                    <strong className="text-brand-navy font-semibold">MergeXlsx</strong> menggabungkan puluhan berkas hak atas tanah, mengurutkan prioritas KW otomatis, dan mendeteksi sertipikat ganda tanpa mengirim data ke server.
+                  {/* Subheadline */}
+                  <p className="text-sm sm:text-base text-brand-slate leading-relaxed">
+                    <strong className="text-brand-navy font-semibold">MergeXlsx</strong> menggabungkan berkas hak atas tanah, membersihkan kolom otomatis, dan mendeteksi data kembar secara aman di peramban Anda.
                   </p>
 
-                  {/* Micro Trust Bar (3 Key Value Props) */}
-                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-brand-border">
+                  {/* Micro Trust Bar (3 Clean Value Props) */}
+                  <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-brand-border">
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-navy">
-                        <ArrowUpDown className="w-3.5 h-3.5 text-brand-blue" />
-                        Sort KW 4➔3
+                        <Layers className="w-3.5 h-3.5 text-brand-blue" />
+                        Pembersih Kolom
                       </div>
                       <p className="text-[11px] text-brand-slate leading-normal">
-                        Urut otomatis prioritas KW 4, 5, 6, 1, 2, 3
+                        Struktur 7 kolom baku standar Kantor Pertanahan
                       </p>
                     </div>
 
@@ -264,19 +262,19 @@ export default function App() {
             </div>
           ) : (
             /* FASE 2: ACTIVE WORKSPACE (SAAT BERKAS SUDAH DIUNGGAH) */
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
               {/* Workspace Header Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-brand-border">
                 <div>
-                  <h2 className="text-xl md:text-2xl font-bold tracking-tight text-brand-navy">
+                  <h2 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-brand-navy">
                     Ruang Kerja Konsolidasi Berkas
                   </h2>
                   <p className="text-xs text-brand-slate mt-0.5">
-                    Data sedang dikonsolidasi dengan pengurutan prioritas KW dan validasi duplikat aktif.
+                    Data terkonsolidasi dan terstruktur rapi sesuai standar resmi.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                <div className="flex items-center gap-2 self-start sm:self-auto">
                   <div className="card-clearbit px-3 py-1.5 flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="text-xs font-semibold text-brand-navy tabular-nums">

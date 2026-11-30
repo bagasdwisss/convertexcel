@@ -52,12 +52,12 @@ export const UploadedFilesList: React.FC<UploadedFilesListProps> = ({
             key={file.id}
             className="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-50/80 rounded-lg transition-colors group"
           >
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 group-hover:scale-105 transition-transform">
                 <FileSpreadsheet className="w-4 h-4" />
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-brand-navy truncate max-w-xs sm:max-w-md md:max-w-lg" title={file.name}>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-brand-navy truncate" title={file.name}>
                   {file.name}
                 </p>
                 <div className="flex items-center gap-2 text-[11px] text-brand-slate">

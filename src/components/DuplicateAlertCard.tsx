@@ -90,20 +90,20 @@ export const DuplicateAlertCard: React.FC<DuplicateAlertCardProps> = ({
                 className="bg-white border border-amber-200/70 rounded-lg p-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded text-[10px]">
                       #{idx + 1}
                     </span>
                     <span className="text-slate-700">
-                      Nomor Hak: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded">{group.nomorHak}</code>
+                      Nomor Hak: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded break-all">{group.nomorHak}</code>
                     </span>
                     <span className="text-slate-300">|</span>
                     <span className="text-slate-700">
-                      Surat Ukur: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded">{group.suratUkur}</code>
+                      Surat Ukur: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded break-all">{group.suratUkur}</code>
                     </span>
                     <span className="text-slate-300">|</span>
                     <span className="text-slate-700">
-                      NIB: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded">{group.nib}</code>
+                      NIB: <code className="font-semibold text-brand-navy bg-slate-100 px-1 py-0.5 rounded break-all">{group.nib}</code>
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">

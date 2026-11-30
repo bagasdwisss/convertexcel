@@ -110,7 +110,7 @@ export const DropzoneCard: React.FC<DropzoneCardProps> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       onClick={() => fileInputRef.current?.click()}
-      className={`relative rounded-2xl p-7 md:p-10 cursor-pointer overflow-hidden transition-all duration-200 border ${
+      className={`relative rounded-2xl p-5 sm:p-8 md:p-10 cursor-pointer overflow-hidden transition-all duration-200 border ${
         isDragOver
           ? 'border-brand-blue bg-brand-blue/[0.04] shadow-cta-blue'
           : 'border-brand-blue/25 bg-white/95 backdrop-blur-sm shadow-floating-card hover:border-brand-blue/50 hover:shadow-xl'
@@ -154,8 +154,8 @@ export const DropzoneCard: React.FC<DropzoneCardProps> = ({
           <h3 className="text-lg md:text-xl font-bold text-brand-navy tracking-tight">
             Tarik & lepas berkas Excel Anda ke sini
           </h3>
-          <p className="text-xs md:text-sm text-brand-slate leading-relaxed">
-            Unggah satu atau banyak berkas sekaligus. Sistem akan mengurutkan prioritas KW otomatis dan membersihkan data dalam hitungan detik.
+          <p className="text-xs sm:text-sm text-brand-slate leading-relaxed">
+            Unggah satu atau banyak berkas sekaligus. Sistem akan menggabungkan dan merapikan format data sesuai standar kantor pertanahan.
           </p>
         </div>
 

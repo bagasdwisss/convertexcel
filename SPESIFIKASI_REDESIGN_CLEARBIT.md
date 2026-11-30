@@ -1,6 +1,6 @@
-# 🎨 SPESIFIKASI REDESIGN UI/UX: MERGEXLSX (KANTAH PRO) — GAYA CLEARBIT
+# 🎨 SPESIFIKASI REDESIGN UI/UX: MERGEXLSX (KANTAH) — GAYA CLEARBIT
 
-Dokumen ini merupakan cetak biru (*blueprint*) penyesuaian bahasa visual **Clearbit Website Design** (*Modern Clean Data SaaS*) ke dalam sistem **MergeXlsx (Kantah Pro)**. Seluruh penyesuaian dirancang untuk menggantikan gaya lama (*Soft Neo-Brutalism*) sambil **mempertahankan 100% arsitektur React + Vite + TypeScript, alur pemrosesan *client-side*, pengurutan prioritas KW, deteksi duplikat non-destruktif, serta fitur ekspor Excel & PDF**.
+Dokumen ini merupakan cetak biru (*blueprint*) penyesuaian bahasa visual **Clearbit Website Design** (*Modern Clean Data SaaS*) ke dalam sistem **MergeXlsx (Kantah)**. Seluruh penyesuaian dirancang untuk menggantikan gaya lama (*Soft Neo-Brutalism*) sambil **mempertahankan 100% arsitektur React + Vite + TypeScript, alur pemrosesan *client-side*, pengurutan prioritas KW, deteksi duplikat non-destruktif, serta fitur ekspor Excel & PDF**.
 
 ---
 
@@ -83,7 +83,7 @@ Berikut adalah panduan transformasi mendalam untuk setiap komponen yang tercantu
 * **Transformasi Utama:** Mengubah `#121212` menjadi latar putih bersih `#FFFFFF` dengan `border-r border-[#E2E8F0]`.
 * **Sticky Header Brand:**
   * Tetap mempertahankan konfigurasi `sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80`.
-  * Logo ikon kotak modular biru-ungu (senada dengan ikon Clearbit) + teks **MergeXlsx** berwarna `#1E2340` dengan sub-label `Kantah Pro` dalam *pill* ungu tipis (`bg-[#5B32D6]/10 text-[#5B32D6]`).
+  * Logo ikon kotak modular biru-ungu (senada dengan ikon Clearbit) + teks **MergeXlsx** berwarna `#1E2340` dengan sub-label `Kantah` dalam *pill* ungu tipis (`bg-[#5B32D6]/10 text-[#5B32D6]`).
 * **Indikator Privasi Lokal:** Kartu mini lembut (`bg-emerald-50/70 border border-emerald-200/60 rounded-xl`) dengan ikon gembok/perisai hijau dan teks *"100% Client-Side — Diproses lokal di browser"*.
 * **Input Nama File Output:** Input dengan `border-[#CBD5E1] rounded-lg`, ekstensi `.xlsx` / `.pdf` ditampilkan sebagai *suffix badge* abu-abu halus di sisi kanan input, dengan *focus ring* biru `ring-2 ring-[#3B5BFF]/20 border-[#3B5BFF]`.
 * **Hierarki Tombol Ekspor (Adaptasi Pola CTA Clearbit):**

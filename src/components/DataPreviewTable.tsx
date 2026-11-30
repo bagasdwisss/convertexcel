@@ -6,8 +6,7 @@ import {
   ChevronLeft, 
   ChevronRight,
   Eye,
-  FileText,
-  ArrowUpDown
+  FileText
 } from 'lucide-react';
 
 interface DataPreviewTableProps {
@@ -61,16 +60,16 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
 
   if (!hasFiles || rows.length === 0) {
     return (
-      <div className="card-clearbit p-10 text-center space-y-3">
-        <div className="w-12 h-12 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mx-auto">
+      <div className="card-clearbit p-8 sm:p-12 text-center space-y-3.5">
+        <div className="w-12 h-12 rounded-2xl bg-brand-blue/10 text-brand-blue flex items-center justify-center mx-auto shadow-xs">
           <Table className="w-6 h-6 stroke-[1.8]" />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1.5 max-w-sm mx-auto">
           <h4 className="text-base font-bold text-brand-navy">
-            Pratinjau Data Gabungan Belum Tersedia
+            Pratinjau Data Belum Tersedia
           </h4>
-          <p className="text-xs text-brand-slate max-w-sm mx-auto">
-            Unggah berkas Excel di area atas untuk meninjau data gabungan terstruktur secara langsung.
+          <p className="text-xs text-brand-slate leading-relaxed">
+            Unggah berkas Excel di area atas untuk memeriksa data konsolidasi yang telah terstruktur secara otomatis.
           </p>
         </div>
       </div>
@@ -78,11 +77,11 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
   }
 
   return (
-    <div className="card-clearbit p-4 md:p-6 space-y-4">
+    <div className="card-clearbit p-4 sm:p-6 space-y-4">
       {/* Top Controls Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-4 border-b border-brand-border">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-brand-blue/10 text-brand-blue flex items-center justify-center shrink-0">
             <Eye className="w-4 h-4 stroke-[2]" />
           </div>
           <div>
@@ -94,23 +93,16 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                 Live Preview
               </span>
             </div>
-            <p className="text-xs text-brand-slate">
+            <p className="text-xs text-brand-slate mt-0.5">
               Menampilkan {filteredRows.length.toLocaleString('id-ID')} baris data bersih
             </p>
           </div>
         </div>
 
-        {/* Search, Sort Indicator, & Quick Download Buttons */}
+        {/* Search & Quick Download Buttons */}
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Subtle Sort Priority Indicator */}
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-brand-slate">
-            <ArrowUpDown className="w-3 h-3 text-brand-blue" />
-            <span>Urutan KW:</span>
-            <span className="font-semibold text-brand-navy">4 ➔ 5 ➔ 6 ➔ 1 ➔ 2 ➔ 3</span>
-          </div>
-
           {/* Search Box */}
-          <div className="relative flex-1 sm:w-56">
+          <div className="relative flex-1 sm:w-60 min-w-[180px]">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
@@ -122,7 +114,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
           </div>
 
           {/* Quick Download Buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={onDownload}
               className="btn-primary-clearbit py-1.5 px-3 text-xs cursor-pointer"
@@ -142,11 +134,11 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
         </div>
       </div>
 
-      {/* Table Container */}
+      {/* Table Container with smooth horizontal scrolling */}
       <div className="border border-brand-border rounded-xl overflow-hidden bg-white shadow-xs">
-        <div className="overflow-x-auto max-h-[480px]">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 text-slate-600 sticky top-0 z-10 border-b border-brand-border">
+        <div className="overflow-x-auto max-h-[480px] touch-pan-x">
+          <table className="w-full text-left border-collapse text-xs min-w-full">
+            <thead className="bg-slate-50 text-slate-600 sticky top-0 z-10 border-b border-brand-border select-none">
               <tr>
                 <th className="py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] w-14 text-center border-r border-slate-200">
                   No
@@ -154,7 +146,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                 {headers.map((col) => (
                   <th
                     key={col}
-                    className={`py-2.5 px-3 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap border-r border-slate-200 last:border-r-0 ${
+                    className={`py-2.5 px-3.5 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap border-r border-slate-200 last:border-r-0 ${
                       isAreaCol(col) ? 'text-right' : ''
                     }`}
                   >
@@ -168,7 +160,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                 <tr>
                   <td
                     colSpan={headers.length + 1}
-                    className="py-10 text-center text-slate-400 font-medium"
+                    className="py-12 text-center text-slate-400 font-medium"
                   >
                     Tidak ditemukan data yang cocok dengan pencarian "{searchTerm}"
                   </td>
@@ -186,13 +178,13 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                           : 'hover:bg-brand-blue/[0.02] even:bg-slate-50/40'
                       }`}
                     >
-                      <td className="py-2 px-3 text-center text-slate-400 border-r border-slate-100 font-medium">
+                      <td className="py-2.5 px-3 text-center text-slate-400 border-r border-slate-100 font-medium">
                         <div className="flex items-center justify-center gap-1.5">
                           <span className="tabular-nums">{globalIdx}</span>
                           {isDuplicate && (
                             <span 
                               title="Data ini memiliki Nomor Hak, Surat Ukur, dan NIB yang identik dengan baris lain"
-                              className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-bold tracking-tight"
+                              className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-bold tracking-tight shrink-0"
                             >
                               DUPLIKAT
                             </span>
@@ -209,7 +201,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                         return (
                           <td
                             key={cellIdx}
-                            className={`py-2 px-3 text-brand-navy whitespace-nowrap border-r border-slate-100 last:border-r-0 ${
+                            className={`py-2.5 px-3.5 text-brand-navy whitespace-nowrap border-r border-slate-100 last:border-r-0 ${
                               isArea ? 'text-right tabular-nums font-semibold' : ''
                             } ${isCode ? 'tabular-nums font-medium' : ''}`}
                           >
@@ -243,7 +235,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
       </div>
 
       {/* Pagination Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-brand-slate">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1 text-xs text-brand-slate">
         <div>
           Menampilkan baris{' '}
           <span className="text-brand-navy font-semibold tabular-nums">
@@ -264,20 +256,20 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="btn-secondary-clearbit p-1.5 rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="btn-secondary-clearbit p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="Halaman Sebelumnya"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-semibold text-brand-navy tabular-nums">
+          <span className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-brand-navy tabular-nums">
             {currentPage} / {totalPages}
           </span>
 
           <button
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="btn-secondary-clearbit p-1.5 rounded-md disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="btn-secondary-clearbit p-1.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             title="Halaman Selanjutnya"
           >
             <ChevronRight className="w-4 h-4" />
