@@ -149,9 +149,25 @@ export function getMasterHeaders(
   sampleHeaders: string[],
   visibility: Record<string, boolean> = DEFAULT_COLUMN_VISIBILITY
 ): string[] {
-  const source = sampleHeaders.length > 0 ? sampleHeaders : ALL_CANONICAL_COLUMNS.map(c => c.name);
+  // Discard empty, whitespace, or invalid headers (e.g. leftover blank columns or SheetJS __EMPTY columns from Excel)
+  const validSampleHeaders = sampleHeaders.filter(h => {
+    if (!h) return false;
+    const trimmed = String(h).trim();
+    if (trimmed.length === 0) return false;
+    const norm = normalizeHeader(trimmed);
+    return norm.length > 0 && !norm.startsWith('empty') && !trimmed.toLowerCase().startsWith('__empty');
+  });
+
+  const source = validSampleHeaders.length > 0
+    ? validSampleHeaders
+    : ALL_CANONICAL_COLUMNS.map(c => c.name);
+
   const selected = source.filter(header => {
-    const norm = normalizeHeader(header);
+    const trimmed = String(header).trim();
+    if (trimmed.length === 0) return false;
+    const norm = normalizeHeader(trimmed);
+    if (norm.length === 0 || norm.startsWith('empty') || trimmed.toLowerCase().startsWith('__empty')) return false;
+
     const found = ALL_CANONICAL_COLUMNS.find(c => normalizeHeader(c.name) === norm);
     if (found) {
       return Boolean(visibility[found.key]);
@@ -453,13 +469,32 @@ export function downloadMergedPdf(
     sanitizedName += '.pdf';
   }
 
+  // 1. Sanitize headers to discard empty, whitespace, or invalid columns
+  const validColIndices: number[] = [];
+  const cleanHeaders: string[] = [];
+
+  headers.forEach((h, idx) => {
+    const trimmed = String(h || '').trim();
+    const norm = normalizeHeader(trimmed);
+    if (trimmed.length > 0 && norm.length > 0 && !norm.startsWith('empty') && !trimmed.toLowerCase().startsWith('__empty')) {
+      validColIndices.push(idx);
+      cleanHeaders.push(trimmed);
+    }
+  });
+
+  const effectiveHeaders = cleanHeaders.length > 0 ? cleanHeaders : ['Nomor_Hak'];
+  const effectiveColIndices = cleanHeaders.length > 0 ? validColIndices : [0];
+
+  // 2. Filter rows to only map sanitized valid columns
+  const cleanRows = rows.map(row => effectiveColIndices.map(colIdx => row[colIdx]));
+
   // Ensure rows are sorted by KW priority: 4 -> 5 -> 6 -> 1 -> 2 -> 3
-  const kwIndex = headers.findIndex(h => {
+  const kwIndex = effectiveHeaders.findIndex(h => {
     const norm = normalizeHeader(h);
     return norm === 'kw' || norm.includes('kualitaswilayah');
   });
 
-  const sortedRows = [...rows];
+  const sortedRows = [...cleanRows];
   if (kwIndex !== -1) {
     sortedRows.sort((a, b) => {
       const prioA = getKwPriority(a[kwIndex]);
@@ -467,6 +502,67 @@ export function downloadMergedPdf(
       return prioA - prioB;
     });
   }
+
+  // Column width configuration based on BPN land administration data domain
+  // A4 Landscape: 297mm width - 14mm left - 14mm right = 269mm printable area
+  const printableWidth = 269;
+
+  const COLUMN_SPECS: Record<string, { weight: number; halign: 'left' | 'center' | 'right' }> = {
+    nomor_hak: { weight: 48, halign: 'left' },
+    surat_ukur: { weight: 38, halign: 'left' },
+    nib: { weight: 28, halign: 'left' },
+    luas: { weight: 22, halign: 'right' },
+    produk: { weight: 30, halign: 'left' },
+    kw: { weight: 20, halign: 'center' },
+    tipe_hak: { weight: 28, halign: 'left' },
+    pemilik_pertama: { weight: 42, halign: 'left' },
+    pemilik_akhir: { weight: 42, halign: 'left' },
+    luas_peta: { weight: 22, halign: 'right' },
+    validator_tekstual: { weight: 28, halign: 'left' },
+    validator_peta: { weight: 28, halign: 'left' },
+    blokir_internal: { weight: 22, halign: 'center' },
+  };
+
+  const columnWeights = effectiveHeaders.map(h => {
+    const norm = normalizeHeader(h);
+    const matchedKey = Object.keys(COLUMN_SPECS).find(k => normalizeHeader(k) === norm);
+    if (matchedKey) {
+      return COLUMN_SPECS[matchedKey];
+    }
+    if (norm.includes('luas')) {
+      return { weight: 22, halign: 'right' as const };
+    }
+    if (norm === 'kw' || norm.includes('kualitaswilayah')) {
+      return { weight: 20, halign: 'center' as const };
+    }
+    if (norm.includes('hak') || norm.includes('pemilik')) {
+      return { weight: 40, halign: 'left' as const };
+    }
+    return { weight: 30, halign: 'left' as const };
+  });
+
+  const totalWeight = columnWeights.reduce((sum, spec) => sum + spec.weight, 0);
+
+  const columnStyles: Record<number, { cellWidth: number; halign: 'left' | 'center' | 'right' }> = {};
+  let allocatedWidth = 0;
+
+  columnWeights.forEach((spec, idx) => {
+    if (idx === columnWeights.length - 1) {
+      // Last column absorbs any rounding difference to ensure perfect 269mm fill
+      const remaining = Math.max(15, Math.round((printableWidth - allocatedWidth) * 10) / 10);
+      columnStyles[idx] = {
+        cellWidth: remaining,
+        halign: spec.halign,
+      };
+    } else {
+      const colWidth = Math.round(((spec.weight / totalWeight) * printableWidth) * 10) / 10;
+      allocatedWidth += colWidth;
+      columnStyles[idx] = {
+        cellWidth: colWidth,
+        halign: spec.halign,
+      };
+    }
+  });
 
   // Batas aman baris per halaman pada A4 Landscape (maksimal 25 agar tidak tumpah ke halaman berikutnya)
   const effectiveRowsPerPage = Math.min(Math.max(rowsPerPage, 5), 25);
@@ -493,7 +589,7 @@ export function downloadMergedPdf(
     doc.setFontSize(13);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
-    doc.text(titleText, 14, 13);
+    doc.text(titleText, 14, 12);
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'normal');
@@ -501,41 +597,57 @@ export function downloadMergedPdf(
     doc.text(
       `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
       14,
-      18
+      17
     );
 
-    // Brand blue accent line under title
-    doc.setDrawColor(59, 91, 255); // Primary Blue (#3B5BFF)
-    doc.setLineWidth(0.4);
-    doc.line(14, 20.5, doc.internal.pageSize.getWidth() - 14, 20.5);
+    // Garis biru di atas tabel telah dihapus sesuai permintaan agar tampilan PDF bersih dan lapang
 
-    // Table slice untuk halaman ini (sama persis dengan tampilan preview di web)
+    // Table slice untuk halaman ini (sinkron dengan tampilan preview di web)
     autoTable(doc, {
-      startY: 23,
-      head: [headers],
-      body: pageRows.map(row => row.map(cell => (cell !== null && cell !== undefined ? String(cell) : '-'))),
+      startY: 21,
+      head: [effectiveHeaders],
+      body: pageRows.map(row =>
+        row.map((cell, colIdx) => {
+          if (cell === null || cell === undefined || cell === '') return '-';
+          const normHeader = normalizeHeader(effectiveHeaders[colIdx]);
+          if (normHeader === 'kw' || normHeader.includes('kualitaswilayah')) {
+            return normalizeKwString(cell);
+          }
+          return String(cell);
+        })
+      ),
       theme: 'grid',
       headStyles: {
         fillColor: [30, 35, 64], // Deep Navy (#1E2340)
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: headers.length > 8 ? 7 : 8,
-        halign: 'left',
+        fontSize: effectiveHeaders.length > 8 ? 7 : 8,
+        valign: 'middle',
       },
       bodyStyles: {
-        fontSize: headers.length > 8 ? 6.5 : 7.5,
+        fontSize: effectiveHeaders.length > 8 ? 6.5 : 7.5,
         textColor: [30, 35, 64],
+        valign: 'middle',
       },
       alternateRowStyles: {
         fillColor: [248, 250, 252], // Cool Slate (#F8FAFC)
       },
+      columnStyles: columnStyles,
       styles: {
-        cellPadding: headers.length > 8 ? 1.2 : 1.6,
+        cellPadding: effectiveHeaders.length > 8 ? 1.2 : 1.8,
         overflow: 'linebreak',
         lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
         lineWidth: 0.2,
       },
-      margin: { top: 23, left: 14, right: 14, bottom: 12 },
+      margin: { top: 21, left: 14, right: 14, bottom: 12 },
+      didParseCell: (data) => {
+        if (data.section === 'head') {
+          const spec = columnWeights[data.column.index];
+          if (spec) {
+            data.cell.styles.halign = spec.halign;
+          }
+        }
+      },
     });
 
     // Page footer: sinkron dengan baris yang ditampilkan di web

@@ -190,7 +190,9 @@ Untuk mencegah kesalahan sertipikat ganda tanpa menghilangkan data penting:
    - Menggunakan `jsPDF` dengan orientasi **A4 Landscape** agar dapat memuat 7 hingga 13 kolom dengan proporsi seimbang.
    - **Sinkronisasi Baris 1:1**: Jumlah baris per halaman pada cetakan PDF disinkronkan langsung dengan jumlah baris pada tabel pratinjau web (baku: **20 baris per halaman**, dapat diubah ke 15, 20, 25 baris).
    - **Kesesuaian Halaman**: Halaman 1 pada pratinjau web memuat persis baris yang sama dengan Halaman 1 pada dokumen PDF (misalnya Baris 1 s/d 20).
-   - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`, aksen garis biru `#3B5BFF`).
+   - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`).
+   - **Kalkulasi Lebar Kolom Proporsional**: Kolom dihitung otomatis berdasarkan bobot domain data pertanahan BPN (Nomor Hak ~48mm, Surat Ukur ~38mm, NIB ~28mm, Luas ~22mm rata kanan, Produk ~30mm, KW ~20mm rata tengah, dsb.) tepat mengisi 269mm area cetak A4 Landscape tanpa terpotong atau tumpang tindih.
+   - **Pembersihan Kolom Hantu (*Ghost Column Filtering*)**: Kolom tanpa judul atau kolom kosong dari berkas Excel otomatis dibersihkan sehingga tidak muncul kolom kosong tanpa nama di tabel.
    - Penyesuaian ukuran huruf (*font scale*) dan padding sel otomatis saat kolom berjumlah banyak.
    - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
 

@@ -163,7 +163,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                   <th
                     key={col}
                     className={`py-2.5 px-3.5 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap border-r border-slate-200 last:border-r-0 ${
-                      isAreaCol(col) ? 'text-right' : ''
+                      isAreaCol(col) ? 'text-right' : isKwCol(col) ? 'text-center' : ''
                     }`}
                   >
                     <span>{col}</span>
@@ -219,7 +219,7 @@ export const DataPreviewTable: React.FC<DataPreviewTableProps> = ({
                             key={cellIdx}
                             className={`py-2.5 px-3.5 text-brand-navy whitespace-nowrap border-r border-slate-100 last:border-r-0 ${
                               isArea ? 'text-right tabular-nums font-semibold' : ''
-                            } ${isCode ? 'tabular-nums font-medium' : ''}`}
+                            } ${isKw ? 'text-center' : ''} ${isCode ? 'tabular-nums font-medium' : ''}`}
                           >
                             {cellStr ? (
                               isKw ? (
