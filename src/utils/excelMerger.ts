@@ -73,14 +73,30 @@ export function getKwPriority(val: any): number {
   return KW_PRIORITY_ORDER[kwNum] ?? 999;
 }
 
+export interface ColumnToggleOptions {
+  includePemilikPertama: boolean;
+  includePemilikAkhir: boolean;
+  includeLuasPeta?: boolean;
+  includeValidatorTekstual?: boolean;
+  includeValidatorPeta?: boolean;
+  includeBlokirInternal?: boolean;
+}
+
+export const DEFAULT_COLUMN_OPTIONS: ColumnToggleOptions = {
+  includePemilikPertama: false,
+  includePemilikAkhir: false,
+  includeLuasPeta: false,
+  includeValidatorTekstual: false,
+  includeValidatorPeta: false,
+  includeBlokirInternal: false,
+};
+
 export interface ParsedFileResult {
   id: string;
   name: string;
   size: number;
   originalColumns: string[];
-  retainedColumns: string[];
-  removedColumns: string[];
-  rows: (string | number | null | undefined)[][];
+  allRows: (string | number | null | undefined)[][];
   rowCount: number;
 }
 
@@ -89,13 +105,53 @@ export function normalizeHeader(header: string): string {
   return String(header).toLowerCase().replace(/[\s_\-]+/g, '').trim();
 }
 
-export function isExcludedColumn(header: string): boolean {
+export function isColumnExcluded(header: string, options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS): boolean {
   const norm = normalizeHeader(header);
-  return EXCLUDED_COLUMNS_NORMALIZED.includes(norm);
+  if (norm.includes('pemilikpertama')) {
+    return !options.includePemilikPertama;
+  }
+  if (norm.includes('pemilikakhir')) {
+    return !options.includePemilikAkhir;
+  }
+  if (norm.includes('luaspeta')) {
+    return !options.includeLuasPeta;
+  }
+  if (norm.includes('validatortekstual')) {
+    return !options.includeValidatorTekstual;
+  }
+  if (norm.includes('validatorpeta')) {
+    return !options.includeValidatorPeta;
+  }
+  if (norm.includes('blokirinternal')) {
+    return !options.includeBlokirInternal;
+  }
+  return false;
+}
+
+export function getMasterHeaders(
+  sampleHeaders: string[],
+  options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS
+): string[] {
+  const filtered = sampleHeaders.filter(h => !isColumnExcluded(h, options));
+  if (filtered.length > 0) {
+    return filtered;
+  }
+
+  // Fallback to standard BPN Kantah column order
+  const headers: string[] = ['Nomor_Hak', 'Surat_Ukur', 'NIB', 'Luas', 'Produk'];
+  if (options.includeLuasPeta) headers.push('Luas_Peta');
+  if (options.includeValidatorTekstual) headers.push('Validator_Tekstual');
+  if (options.includeValidatorPeta) headers.push('Validator_Peta');
+  if (options.includeBlokirInternal) headers.push('Blokir_Internal');
+  headers.push('KW');
+  if (options.includePemilikPertama) headers.push('Pemilik_Pertama');
+  if (options.includePemilikAkhir) headers.push('Pemilik_Akhir');
+  headers.push('Tipe_Hak');
+  return headers;
 }
 
 /**
- * Parses an Excel or CSV file and filters out excluded columns.
+ * Parses an Excel or CSV file.
  */
 export async function parseExcelFile(file: File): Promise<ParsedFileResult> {
   const buffer = await file.arrayBuffer();
@@ -137,86 +193,61 @@ export async function parseExcelFile(file: File): Promise<ParsedFileResult> {
     throw new Error(`Header tidak ditemukan pada file ${file.name}`);
   }
 
-  // Determine kept column indices
-  const keptIndices: number[] = [];
-  const originalColumns: string[] = [];
-  const removedColumns: string[] = [];
-  const retainedColumns: string[] = [];
-
-  rawHeaders.forEach((header, idx) => {
-    if (!header && header !== '0') return;
-    originalColumns.push(header);
-    if (isExcludedColumn(header)) {
-      removedColumns.push(header);
-    } else {
-      keptIndices.push(idx);
-      retainedColumns.push(header);
-    }
-  });
-
-  // Extract filtered rows (skipping header)
-  const filteredRows: (string | number | null | undefined)[][] = [];
+  // Extract all valid rows (preserving all raw columns)
+  const validRows: (string | number | null | undefined)[][] = [];
   for (let i = headerRowIndex + 1; i < rawData.length; i++) {
     const row = rawData[i];
     if (!row || row.length === 0) continue;
     // Check if entire row is empty
     const hasData = row.some(val => val !== null && val !== undefined && String(val).trim() !== '');
     if (!hasData) continue;
-
-    const newRow = keptIndices.map(idx => row[idx] ?? '');
-    filteredRows.push(newRow);
+    validRows.push(row);
   }
 
   return {
     id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
     name: file.name,
     size: file.size,
-    originalColumns,
-    retainedColumns,
-    removedColumns,
-    rows: filteredRows,
-    rowCount: filteredRows.length,
+    originalColumns: rawHeaders,
+    allRows: validRows,
+    rowCount: validRows.length,
   };
 }
 
 /**
- * Combines multiple parsed files into one consolidated dataset.
+ * Combines multiple parsed files into one consolidated dataset dynamically based on selected column options.
  */
-export function mergeParsedFiles(files: ParsedFileResult[]): {
+export function mergeParsedFiles(
+  files: ParsedFileResult[],
+  options: ColumnToggleOptions = DEFAULT_COLUMN_OPTIONS
+): {
   headers: string[];
   rows: (string | number | null | undefined)[][];
   totalRows: number;
 } {
   if (files.length === 0) {
-    return { headers: DISPLAY_KEPT_COLUMNS, rows: [], totalRows: 0 };
+    return { headers: getMasterHeaders([], options), rows: [], totalRows: 0 };
   }
 
-  // Use headers from first file or fallback to DISPLAY_KEPT_COLUMNS
-  const masterHeaders = files[0].retainedColumns.length > 0 ? files[0].retainedColumns : DISPLAY_KEPT_COLUMNS;
+  // Use headers from first file or fallback
+  const sampleHeaders = files.find(f => f.originalColumns.length > 0)?.originalColumns || [];
+  const masterHeaders = getMasterHeaders(sampleHeaders, options);
   const mergedRows: (string | number | null | undefined)[][] = [];
 
   for (const file of files) {
-    // If headers match exactly
-    const isSameOrder = JSON.stringify(file.retainedColumns.map(normalizeHeader)) ===
-      JSON.stringify(masterHeaders.map(normalizeHeader));
+    // Map columns by normalized header name
+    const fileHeaderMap: Record<string, number> = {};
+    file.originalColumns.forEach((h, idx) => {
+      fileHeaderMap[normalizeHeader(h)] = idx;
+    });
 
-    if (isSameOrder) {
-      mergedRows.push(...file.rows);
-    } else {
-      // Map columns by normalized header name
-      const headerMap: { [normName: string]: number } = {};
-      file.retainedColumns.forEach((h, idx) => {
-        headerMap[normalizeHeader(h)] = idx;
+    for (const row of file.allRows) {
+      const remappedRow = masterHeaders.map(targetHeader => {
+        const normTarget = normalizeHeader(targetHeader);
+        const colIdx = fileHeaderMap[normTarget];
+        return colIdx !== undefined ? row[colIdx] ?? '' : '';
       });
-
-      for (const row of file.rows) {
-        const remappedRow = masterHeaders.map(mh => {
-          const normMh = normalizeHeader(mh);
-          const colIdx = headerMap[normMh];
-          return colIdx !== undefined ? row[colIdx] ?? '' : '';
-        });
-        mergedRows.push(remappedRow);
-      }
+      mergedRows.push(remappedRow);
     }
   }
 
@@ -443,18 +474,18 @@ export function downloadMergedPdf(
       fillColor: [17, 17, 17], // #111111 matching neubrutalism
       textColor: [255, 255, 255],
       fontStyle: 'bold',
-      fontSize: 8.5,
+      fontSize: headers.length > 8 ? 7.5 : 8.5,
       halign: 'left',
     },
     bodyStyles: {
-      fontSize: 8,
+      fontSize: headers.length > 8 ? 7 : 8,
       textColor: [30, 30, 30],
     },
     alternateRowStyles: {
       fillColor: [248, 248, 246],
     },
     styles: {
-      cellPadding: 2,
+      cellPadding: headers.length > 8 ? 1.5 : 2,
       overflow: 'linebreak',
     },
     margin: { top: 23, left: 14, right: 14, bottom: 14 },
@@ -495,20 +526,20 @@ export function createDemoFiles(): File[] {
   ];
 
   const file1Rows = [
-    ['01234', '00123/2021', '02.01.03.01.01234', '350', 'Rutin', '352.5', 'Admin1', 'ValPeta2', 'Tidak Ada', 'KW 1', 'Budi Santoso', 'Budi Santoso', 'Hak Milik'],
-    ['01235', '00124/2021', '02.01.03.01.01235', '420', 'PTSL', '419.0', 'Admin2', 'ValPeta1', 'Blokir Internal', 'KW 2', 'Siti Aminah', 'Ahmad Dani', 'Hak Guna Bangunan'],
+    ['01234', '00123/2021', '02.01.03.01.01234', '350', 'Rutin', '352.5', 'Admin1', 'ValPeta2', 'Tidak Ada', 'KW 4', 'Budi Santoso', 'Budi Santoso', 'Hak Milik'],
+    ['01235', '00124/2021', '02.01.03.01.01235', '420', 'PTSL', '419.0', 'Admin2', 'ValPeta1', 'Blokir Internal', 'KW 5', 'Siti Aminah', 'Ahmad Dani', 'Hak Guna Bangunan'],
     ['01236', '00125/2021', '02.01.03.01.01236', '180', 'Rutin', '180.0', 'Admin1', 'ValPeta1', 'Tidak Ada', 'KW 1', 'Joko Widodo', 'Joko Widodo', 'Hak Milik'],
   ];
 
   const file2Rows = [
-    ['02451', '00341/2022', '02.01.03.02.02451', '500', 'PTSL', '501.2', 'Admin3', 'ValPeta3', 'Tidak Ada', 'KW 1', 'Hendra Setiawan', 'Hendra Setiawan', 'Hak Pakai'],
+    ['02451', '00341/2022', '02.01.03.02.02451', '500', 'PTSL', '501.2', 'Admin3', 'ValPeta3', 'Tidak Ada', 'KW 6', 'Hendra Setiawan', 'Hendra Setiawan', 'Hak Pakai'],
     ['02452', '00342/2022', '02.01.03.02.02452', '275', 'Rutin', '274.8', 'Admin1', 'ValPeta2', 'Tidak Ada', 'KW 3', 'Megawati', 'Rian Ardianto', 'Hak Milik'],
   ];
 
   const file3Rows = [
-    ['03110', '00490/2023', '02.01.03.03.03110', '650', 'Redistribusi', '650.0', 'Admin2', 'ValPeta1', 'Tidak Ada', 'KW 1', 'Surya Paloh', 'Surya Paloh', 'Hak Milik'],
+    ['03110', '00490/2023', '02.01.03.03.03110', '650', 'Redistribusi', '650.0', 'Admin2', 'ValPeta1', 'Tidak Ada', 'KW 4', 'Surya Paloh', 'Surya Paloh', 'Hak Milik'],
     ['03111', '00491/2023', '02.01.03.03.03111', '120', 'Rutin', '120.5', 'Admin4', 'ValPeta2', 'Tidak Ada', 'KW 2', 'Ridwan Kamil', 'Atalia Praratya', 'Hak Guna Bangunan'],
-    ['03112', '00492/2023', '02.01.03.03.03112', '890', 'PTSL', '889.3', 'Admin1', 'ValPeta3', 'Tidak Ada', 'KW 1', 'Anies Baswedan', 'Anies Baswedan', 'Hak Milik'],
+    ['03112', '00492/2023', '02.01.03.03.03112', '890', 'PTSL', '889.3', 'Admin1', 'ValPeta3', 'Tidak Ada', 'KW 5', 'Anies Baswedan', 'Anies Baswedan', 'Hak Milik'],
   ];
 
   const createExcelFile = (name: string, rows: (string | number)[][]): File => {

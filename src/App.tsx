@@ -11,26 +11,30 @@ import { StatsBento } from './components/StatsBento';
 import { UploadedFilesList } from './components/UploadedFilesList';
 import { DataPreviewTable } from './components/DataPreviewTable';
 import { DuplicateAlertCard } from './components/DuplicateAlertCard';
+import { ColumnToggleCard } from './components/ColumnToggleCard';
 import { 
   parseExcelFile, 
   mergeParsedFiles, 
   downloadMergedExcel, 
   downloadMergedPdf,
   detectDuplicates,
+  ColumnToggleOptions,
+  DEFAULT_COLUMN_OPTIONS,
   ParsedFileResult
 } from './utils/excelMerger';
 
 export default function App() {
   const [parsedFiles, setParsedFiles] = useState<ParsedFileResult[]>([]);
   const [customFileName, setCustomFileName] = useState<string>('Gabungan_Hak_Tanah');
+  const [columnOptions, setColumnOptions] = useState<ColumnToggleOptions>(DEFAULT_COLUMN_OPTIONS);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
-  // Consolidated data calculation
+  // Consolidated data calculation based on selected column options
   const { headers, rows, totalRows } = useMemo(() => {
-    return mergeParsedFiles(parsedFiles);
-  }, [parsedFiles]);
+    return mergeParsedFiles(parsedFiles, columnOptions);
+  }, [parsedFiles, columnOptions]);
 
   // Duplicate detection for genuine identical Nomor_Hak + Surat_Ukur + NIB
   const duplicateResult = useMemo(() => {
@@ -229,6 +233,15 @@ export default function App() {
           </section>
         )}
 
+        {/* Bento Grid Row 4: Dynamic Column Selection (Pemilik Pertama / Pemilik Akhir, dll) */}
+        <section>
+          <ColumnToggleCard
+            options={columnOptions}
+            onChange={setColumnOptions}
+            activeColumnCount={headers.length}
+          />
+        </section>
+
         {/* Duplicate Detection Alert Banner (Only shown if genuine duplicates exist) */}
         {duplicateResult.hasDuplicates && (
           <section>
@@ -236,7 +249,7 @@ export default function App() {
           </section>
         )}
 
-        {/* Bento Grid Row 4: Live Interactive Data Preview Table */}
+        {/* Bento Grid Row 5: Live Interactive Data Preview Table */}
         <section>
           <DataPreviewTable
             headers={headers}
