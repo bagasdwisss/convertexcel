@@ -582,6 +582,21 @@ export function downloadMergedPdf(
 
   const pageRowRanges: Record<number, { start: number; end: number }> = {};
 
+  // Header Title & Waktu Cetak hanya ditampilkan di halaman pertama (awal dokumen)
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
+  doc.text(titleText, 14, 12);
+
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(82, 91, 118); // Slate (#525B76)
+  doc.text(
+    `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
+    14,
+    17
+  );
+
   // Table dialirkan secara kontinu agar mengisi setiap lembar penuh hingga bagian paling bawah
   autoTable(doc, {
     startY: 21,
@@ -620,24 +635,8 @@ export function downloadMergedPdf(
       lineColor: [226, 232, 240], // Subtle Border (#E2E8F0)
       lineWidth: 0.2,
     },
-    margin: { top: 21, left: 14, right: 14, bottom: 12 },
+    margin: { top: 10, left: 14, right: 14, bottom: 12 },
     showHead: 'everyPage',
-    didDrawPage: () => {
-      // Header Title & Waktu Cetak di setiap halaman
-      doc.setFontSize(13);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(30, 35, 64); // Deep Navy Clearbit (#1E2340)
-      doc.text(titleText, 14, 12);
-
-      doc.setFontSize(8);
-      doc.setFont('helvetica', 'normal');
-      doc.setTextColor(82, 91, 118); // Slate (#525B76)
-      doc.text(
-        `Waktu Cetak: ${dateStr} | Total: ${sortedRows.length.toLocaleString('id-ID')} Baris`,
-        14,
-        17
-      );
-    },
     didDrawCell: (data) => {
       if (data.section === 'head') {
         const spec = columnWeights[data.column.index];

@@ -193,7 +193,7 @@ Untuk mencegah kesalahan sertipikat ganda tanpa menghilangkan data penting:
    - Tabel diformat dengan tema Clearbit Enterprise (*Deep Navy Header `#1E2340`*, zebra striped row `#F8FAFC`).
    - **Kalkulasi Lebar Kolom Proporsional**: Kolom dihitung otomatis berdasarkan bobot domain data pertanahan BPN tepat mengisi 269mm area cetak A4 Landscape tanpa terpotong atau tumpang tindih.
    - **Pembersihan Kolom Hantu (*Ghost Column Filtering*)**: Kolom tanpa judul atau kolom kosong dari berkas Excel otomatis dibersihkan sehingga tidak muncul kolom kosong tanpa nama di tabel.
-   - Setiap halaman dilengkapi judul resmi, waktu cetak resmi (*timestamp*), rentang nomor baris riil pada halaman tersebut, serta penomoran halaman otomatis (*Halaman X dari Y*).
+   - Halaman pertama dilengkapi judul resmi dan waktu cetak (*timestamp*), sedangkan halaman-halaman berikutnya langsung menampilkan tabel secara penuh dari atas hingga bawah dengan tetap menyertakan rentang nomor baris riil serta penomoran halaman otomatis (*Halaman X dari Y*).
 
 ---
 
